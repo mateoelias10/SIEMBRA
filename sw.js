@@ -7,7 +7,7 @@
    no falla, queda colgado, y una app que espera a la red se queda en blanco.
    Por eso primero abrimos, y recién después buscamos si hay versión nueva. */
 
-const VERSION = 'control-siembra-v27';
+const VERSION = 'control-siembra-v38';
 const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
