@@ -328,6 +328,19 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 .seg.tres-op button{font-size:12.5px;padding-left:4px;padding-right:4px}
 #gBuscar::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:20px;height:20px;cursor:pointer;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+
+/* limpiar por solapa: arriba, al lado del título */
+.limp{flex:0 0 auto;margin-left:auto;height:30px;padding:0 12px;border-radius:15px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.sub-h .limp + .ayuda{margin-left:0}
+/* 1 módulo: una sola columna de bajadas */
+.tir-g.uno{grid-template-columns:18px minmax(0,1fr)}
+.tres.solo{grid-template-columns:1fr}
+.un-lado{margin:0 0 8px;font-size:12.5px}
+/* densidad variable */
+.amb-box{border:2px solid var(--card)}
+#ambTabla .ln.act span{color:var(--ink);font-weight:700}
+#ambTabla b.ok{color:var(--ok)}
+#ambTabla b.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -391,6 +404,14 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
         <div class="field"><label for="mSurcos">Cantidad de surcos</label><input id="mSurcos" inputmode="decimal" placeholder=""></div>
         <div class="field"><label for="mDist">Distancia entre surcos (cm)</label><input id="mDist" inputmode="decimal" placeholder=""></div>
       </div>
+    <div class="field">
+      <label>Módulos de fertilizante</label>
+      <div class="seg" id="mMod">
+        <button type="button" data-v="2" aria-pressed="true">2 · izq. y der.</button>
+        <button type="button" data-v="1" aria-pressed="false">1 solo</button>
+      </div>
+      <p class="note" style="margin:6px 0 0">Con 1 módulo no hay izquierdo ni derecho. Vale para el fertilizante y la semilla pesada.</p>
+    </div>
       <p class="note" id="mNota" style="margin:0 0 12px"></p>
       <p class="falta" id="maqStamp"></p>
       <button class="act" id="btnGuardarMaq">Guardar la máquina</button>
@@ -417,9 +438,16 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
   </nav>
 
 <div id="subDensidad">
-  <h2 class="sub-h">Semilla<button class="ayuda" type="button" data-ayuda="dens" aria-label="Cómo se mide">?</button></h2>
+  <h2 class="sub-h">Semilla<button class="limp" type="button" id="limpiarDens">Limpiar</button><button class="ayuda" type="button" data-ayuda="dens" aria-label="Cómo se mide">?</button></h2>
 
   <div class="block">
+    <div class="field">
+      <label>Densidad</label>
+      <div class="seg" id="segDensVar">
+        <button data-v="fija" aria-pressed="true">fija</button>
+        <button data-v="variable" aria-pressed="false">variable</button>
+      </div>
+    </div>
     <div class="field" style="margin:0">
       <label>¿Cómo la controlás?</label>
       <div class="seg" id="segModoSem">
@@ -428,6 +456,19 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
       </div>
     </div>
     <p class="note" id="modoNota" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="block amb-box" id="ambBox" hidden>
+    <div class="field" style="margin:0">
+      <label>Ambiente que estás regulando</label>
+      <div class="seg" id="segAmb">
+        <button data-v="alta" aria-pressed="true">alta</button>
+        <button data-v="media" aria-pressed="false">media</button>
+        <button data-v="baja" aria-pressed="false">baja</button>
+      </div>
+    </div>
+    <div class="lines" id="ambTabla" style="margin-top:10px"></div>
+    <p class="note" style="margin:8px 0 0">Cada ambiente tiene su objetivo y sus mediciones, y sale aparte en el PDF. El fertilizante es uno solo para todo el lote.</p>
   </div>
 
 <div id="semContando">
@@ -482,7 +523,7 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 <div id="semPesando" hidden>
   <div class="block">
     <div class="field" style="margin:0">
-      <label for="objSemKg">Objetivo kg/ha</label>
+      <label for="objSemKg" id="lblObjSemKg">Objetivo kg/ha</label>
       <input id="objSemKg" inputmode="decimal" placeholder="">
     </div>
 
@@ -548,11 +589,10 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
     <button class="pleg" type="button" aria-expanded="false" aria-controls="ctaDens"><span>Las cuentas</span><svg class="flecha" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="ctaDens" class="pleg-c" hidden></div>
   </div>
-  <button class="act ghost limpiar" id="limpiarDens">Limpiar lo medido en densidad</button>
 
 </div>
 <div id="subFert" hidden>
-  <h2 class="sub-h">Fertilizante<button class="ayuda" type="button" data-ayuda="fert" aria-label="Cómo se mide">?</button></h2>
+  <h2 class="sub-h">Fertilizante<button class="limp" type="button" id="limpiarFert">Limpiar</button><button class="ayuda" type="button" data-ayuda="fert" aria-label="Cómo se mide">?</button></h2>
 
   <div class="block">
     <div class="field" style="margin:0">
@@ -621,11 +661,10 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
     <button class="pleg" type="button" aria-expanded="false" aria-controls="ctaFert"><span>Las cuentas</span><svg class="flecha" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="ctaFert" class="pleg-c" hidden></div>
   </div>
-  <button class="act ghost limpiar" id="limpiarFert">Limpiar lo medido en fertilizante</button>
 
 </div>
 <div id="subProf" hidden>
-  <h2 class="sub-h">Profundidad<button class="ayuda" type="button" data-ayuda="prof" aria-label="Cómo se mide">?</button></h2>
+  <h2 class="sub-h">Profundidad<button class="limp" type="button" id="limpiarProf">Limpiar</button><button class="ayuda" type="button" data-ayuda="prof" aria-label="Cómo se mide">?</button></h2>
 
   <div class="block">
     <div class="rng" style="margin:0">
@@ -634,11 +673,10 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
     </div>
     <div id="profAviso"></div>
   </div>
-  <button class="act ghost limpiar" id="limpiarProf">Limpiar la profundidad</button>
 
 </div>
 <div id="subCierre" hidden>
-  <h2 class="sub-h">Cierre de pasada<button class="ayuda" type="button" data-ayuda="cierre" aria-label="Cómo se mide">?</button></h2>
+  <h2 class="sub-h">Cierre de pasada<button class="limp" type="button" id="limpiarCierre">Limpiar</button><button class="ayuda" type="button" data-ayuda="cierre" aria-label="Cómo se mide">?</button></h2>
 
   <div class="block">
     <p class="note" style="margin:0 0 12px">Medí el empalme entre el último surco de una pasada y el primero de la siguiente, en dos lugares distintos. Tiene que dar lo mismo que el resto de los surcos.</p>
@@ -658,7 +696,6 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
     <button class="pleg" type="button" aria-expanded="false" aria-controls="ctaCierre"><span>Las cuentas</span><svg class="flecha" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="ctaCierre" class="pleg-c" hidden></div>
   </div>
-  <button class="act ghost limpiar" id="limpiarCierre">Limpiar el cierre de pasada</button>
 
 </div>
   <h2 class="sub-h">Notas</h2>
@@ -782,7 +819,7 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const VERSION_APP = '2.8';
+const VERSION_APP = '2.9';
 /* lo guardado vuelve del celular con los "no hay dato" convertidos en null:
    para saber si un número guardado existe hay que preguntar así */
 const esNum = x => typeof x==='number' && isFinite(x);
@@ -839,6 +876,9 @@ function fechaControl(){
 
 const vacioSurcos = ()=>[{n:'',s:'',m:''},{n:'',s:'',m:''},{n:'',s:'',m:''},{n:'',s:'',m:''},{n:'',s:'',m:''}];
 const vacio5 = ()=>['','','','',''];
+/* densidad variable: los tres ambientes del lote */
+const AMBS = ['alta','media','baja'];
+const AMB_NOM = {alta:'Alta densidad', media:'Media densidad', baja:'Baja densidad'};
 
 const S = {
   fecha:'', campo:'', lote:'', cultivo:'', contratista:'', notas:'',
@@ -850,6 +890,7 @@ const S = {
   obj:{},                    /* por lote: {ha, ml, fert} */
   rangos:{},                 /* por cultivo: [min, max] */
   surcos: vacioSurcos(),
+  amb:{on:false, act:'alta'}, ambData:{},   /* densidad variable */
   prof: {min:'', max:''},   /* la semilla quedó entre tanto y tanto */
   cierres: ['',''],
   fert:{ tara:'', metros:'', taraKg:'', vueltas:'', m2:'', tiradas:[] },
@@ -884,7 +925,8 @@ function normalizar(){
       id: txt(m.id) || ('m'+Math.random().toString(36).slice(2,8)),
       nombre: txt(m.nombre) || 'Sin nombre',
       tipo: (m.tipo==='fino' || m.tipo==='granofino' || m.tipo==='airdrill') ? 'fino' : 'grueso',
-      surcos: txt(m.surcos), dist: txt(m.dist), vueltas: txt(m.vueltas), m2: txt(m.m2)
+      surcos: txt(m.surcos), dist: txt(m.dist), vueltas: txt(m.vueltas), m2: txt(m.m2),
+      mod: m.mod==='1' ? '1' : '2'   /* módulos de fertilizante */
     }));
   }
   if(!S.maquinas.some(m=>m.id===S.maqId)) S.maqId = S.maquinas.length ? S.maquinas[0].id : '';
@@ -958,6 +1000,20 @@ function normalizar(){
       der: Array.isArray(t.der) ? t.der.map(txt) : [],
       kg: txt(t.kg), nota: txt(t.nota)
     }));
+  });
+
+  /* densidad variable: ALTA, MEDIA y BAJA, cada una con sus mediciones.
+     La que se está regulando vive en S.surcos y S.semPeso.tiradas; las otras, en S.ambData. */
+  if(!S.amb || typeof S.amb!=='object') S.amb = {};
+  S.amb = {on: S.amb.on===true, act: AMBS.includes(S.amb.act) ? S.amb.act : 'alta'};
+  if(!S.ambData || typeof S.ambData!=='object') S.ambData = {};
+  const normSur = a => (Array.isArray(a) && a.length) ? a.map(x => (x && typeof x==='object') ? {n:txt(x.n), s:txt(x.s), m:txt(x.m)} : {n:'', s:txt(x), m:''}) : vacioSurcos();
+  const normTir = a => (Array.isArray(a) ? a : []).filter(t=>t && typeof t==='object').map(t=>parejo({
+    id: txt(t.id) || idT(), izq: Array.isArray(t.izq) ? t.izq.map(txt) : [], der: Array.isArray(t.der) ? t.der.map(txt) : [], kg: txt(t.kg), nota: txt(t.nota)}));
+  Object.keys(S.ambData).forEach(k=>{
+    const d = S.ambData[k];
+    if(!AMBS.includes(k) || !d || typeof d!=='object'){ delete S.ambData[k]; return; }
+    S.ambData[k] = {surcos: normSur(d.surcos), tiradas: normTir(d.tiradas)};
   });
 
   ['unidad','obj','rangos'].forEach(k=>{ if(!S[k] || typeof S[k]!=='object') S[k] = {}; });
@@ -1044,7 +1100,29 @@ function baseCultivo(){
 }
 function claveCult(){ return baseCultivo() || cultivo().toUpperCase() || '—'; }
 function claveFull(){ return (S.campo||'')+'|'+(S.lote||'')+'|'+claveCult(); }
-function objGuardado(k){ return (S.obj[claveFull()]||{})[k]; }
+/* con densidad variable, cada ambiente tiene su objetivo de semilla */
+function ambOn(){ return !!(S.amb && S.amb.on); }
+const SEM_OBJ = ['ha','ml','semkg'];
+function claveObj(k){ return (ambOn() && SEM_OBJ.includes(k)) ? k+'@'+S.amb.act : k; }
+function objGuardado(k){ return (S.obj[claveFull()]||{})[claveObj(k)]; }
+function ambGuardarActual(){ S.ambData[S.amb.act] = {surcos:S.surcos, tiradas:S.semPeso.tiradas}; }
+function ambCargar(k){
+  const d = S.ambData[k] || {};
+  S.surcos = (Array.isArray(d.surcos) && d.surcos.length) ? d.surcos : vacioSurcos();
+  S.semPeso.tiradas = Array.isArray(d.tiradas) ? d.tiradas : [];
+  S.amb.act = k;
+}
+/* corre fn para cada ambiente (una sola vez con densidad fija) y deja todo como estaba */
+function cadaAmbiente(fn){
+  if(!ambOn()) return [fn(null)];
+  ambGuardarActual();
+  const act = S.amb.act, out = [];
+  AMBS.forEach(k=>{ ambCargar(k); out.push(fn(k)); });
+  ambCargar(act);
+  return out;
+}
+/* módulos de fertilizante de la máquina: 1 (sin izquierdo ni derecho) o 2 */
+function modulos(){ const m = maquina(); return (m && m.mod==='1') ? 1 : 2; }
 
 function maquina(){ return S.maquinas.find(m=>m.id===S.maqId) || S.maquinas[0] || null; }
 /* Los tipos de máquina. Para las cuentas hay dos familias: el air drill, que se
@@ -1162,26 +1240,43 @@ function tieneAlgo(t, aire){ return aire ? conAlgo(t.kg) : ((t.izq||[]).some(con
 function calcTirada(t, src, obj){
   const aire = porVueltas(src);
   const {f:factor} = factorDe(src), tara = taraDe(src);
+  const uno = modulos()===1;
   let vI = [], vD = [], pI = NaN, pD = NaN, vK = NaN, prom;
   if(aire){
     vK = valorDe(t.kg, factor, tara); prom = vK;
   } else {
     vI = (t.izq||[]).map(x=>valorDe(x, factor, tara));
-    vD = (t.der||[]).map(x=>valorDe(x, factor, tara));
+    vD = uno ? [] : (t.der||[]).map(x=>valorDe(x, factor, tara));
     pI = media(vI.filter(v=>isFinite(v)));
-    pD = media(vD.filter(v=>isFinite(v)));
+    pD = uno ? NaN : media(vD.filter(v=>isFinite(v)));
     /* la tirada vale el promedio de los dos lados */
     prom = media([pI,pD].filter(v=>isFinite(v)));
   }
   const desvio = (isFinite(prom)&&isFinite(obj)&&obj>0) ? (prom-obj)/obj*100 : NaN;
-  const falta = aire ? '' : (isFinite(pI) && !isFinite(pD) ? 'derecho' : (!isFinite(pI) && isFinite(pD) ? 'izquierdo' : ''));
-  return {aire, vI, vD, pI, pD, vK, prom, desvio, falta, factor, tara};
+  const falta = (aire || uno) ? '' : (isFinite(pI) && !isFinite(pD) ? 'derecho' : (!isFinite(pI) && isFinite(pD) ? 'izquierdo' : ''));
+  return {aire, uno, vI, vD, pI, pD, vK, prom, desvio, falta, factor, tara};
 }
 
 /* Lo dejamos en: la última tirada, que es la que quedó después de regular. */
 function calcPesada(src, obj){
   const aire = porVueltas(src);
   const tiradas = (src.tiradas||[]).map(t=>Object.assign({}, t, {r: calcTirada(t, src, obj)}));
+  /* con dos módulos se puede repetir un solo lado: el otro queda como estaba */
+  if(!aire && modulos()===2){
+    let lastI = null, lastD = null;
+    tiradas.forEach((t,i)=>{
+      const r = t.r, ownI = isFinite(r.pI), ownD = isFinite(r.pD);
+      if(!ownI && ownD && lastI){ r.pI = lastI.v; r.heredaI = lastI.i; }
+      if(!ownD && ownI && lastD){ r.pD = lastD.v; r.heredaD = lastD.i; }
+      if(r.heredaI!=null || r.heredaD!=null){
+        r.prom = (r.pI+r.pD)/2;
+        r.desvio = (isFinite(obj)&&obj>0) ? (r.prom-obj)/obj*100 : NaN;
+        r.falta = '';
+      }
+      if(isFinite(r.pI)) lastI = {v:r.pI, i: r.heredaI!=null ? r.heredaI : i};
+      if(isFinite(r.pD)) lastD = {v:r.pD, i: r.heredaD!=null ? r.heredaD : i};
+    });
+  }
   const ult = tiradas.filter(t=>isFinite(t.r.prom)).pop() || null;
   const val = ult ? ult.r.prom : NaN;
   const desvio = (isFinite(val)&&isFinite(obj)&&obj>0) ? (val-obj)/obj*100 : NaN;
@@ -1372,6 +1467,7 @@ function filasMaq(m){
               ['Surcos', n(m.surcos)>0 ? f(n(m.surcos),0) : 'falta'],
               ['Distancia entre surcos', n(m.dist)>0 ? f(n(m.dist),1)+' cm' : 'falta']];
   if(n(m.surcos)>0 && n(m.dist)>0) fl.push(['Ancho de labor', f(n(m.surcos)*n(m.dist)/100,2)+' m']);
+  fl.push(['Módulos de fertilizante', m.mod==='1' ? '1 solo' : '2 (izq. y der.)']);
   return fl;
 }
 const filasHTML = fl => fl.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
@@ -1479,6 +1575,7 @@ function resumenMaq(m){
   if(n(m.surcos)>0) p.push(f(n(m.surcos),0)+' surcos');
   if(n(m.dist)>0) p.push('a '+f(n(m.dist),1)+' cm');
   if(n(m.surcos)>0 && n(m.dist)>0) p.push(f(n(m.surcos)*n(m.dist)/100,2)+' m de ancho');
+  if(m.mod==='1') p.push('1 módulo');
   
   return p.join(' · ');
 }
@@ -1573,8 +1670,31 @@ function cuentasSem(r){
   return `<div class="cuentas">${H.join('')}</div>`;
 }
 
+/* cómo viene cada ambiente: objetivo, lo que da y si está dentro de la tolerancia */
+function tablaAmb(){
+  const pes = modoSem()==='pesando', act = S.amb.act;
+  return cadaAmbiente(k=>{
+    const r = pes ? calcSemPeso() : calcSem();
+    const val = pes ? r.val : r.prom, dec = (pes || r.u==='ml') ? 1 : 0, uni = pes ? 'kg/ha' : (r.u==='ml' ? 'sem/ml' : 'sem/ha');
+    let t, cls = '';
+    if(!isFinite(r.obj) && !isFinite(val)) t = 'sin cargar';
+    else if(!isFinite(val)) t = 'obj. '+f(r.obj,dec)+' · sin medir';
+    else if(!isFinite(r.obj)) t = f(val,dec)+' '+uni+' · falta el objetivo';
+    else { t = f(val,dec)+' de '+f(r.obj,dec)+' · '+sgn(r.desvio)+' %'; cls = enTol(r.desvio) ? 'ok' : 'bad'; }
+    return `<div class="ln${k===act?' act':''}"><span>${AMB_NOM[k]}</span><b class="${cls}">${esc(t)}</b></div>`;
+  }).join('');
+}
 function pintarSem(){
   pintarSubs();
+  const vari = ambOn();
+  $('#segDensVar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.v==='variable')===vari)));
+  $('#ambBox').hidden = !vari;
+  if(vari){
+    $('#segAmb').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===S.amb.act)));
+    setH('ambTabla', tablaAmb());
+  }
+  const enAmb = vari ? ' · '+AMB_NOM[S.amb.act].toUpperCase() : '';
+  setT('lblObjSemKg', 'Objetivo kg/ha'+enAmb);
   const modo = modoSem();
   $('#segModoSem').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===modo)));
   $('#semContando').hidden = modo==='pesando';
@@ -1588,8 +1708,8 @@ function pintarSem(){
 
   $('#segUnidad').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===u)));
   setT('cabUni', u==='ml' ? 'sem/ml' : 'sem/ha');
-  setT('semLogradaK', (u==='ml' ? 'sem/ml' : 'semillas/ha')+' logradas');
-  setT('lblObjSem', 'Objetivo en '+etiquetaUni(u));
+  setT('semLogradaK', (u==='ml' ? 'sem/ml' : 'semillas/ha')+' logradas'+(vari ? ' · '+S.amb.act : ''));
+  setT('lblObjSem', 'Objetivo en '+etiquetaUni(u)+enAmb);
 
   const io = $('#objSem');
   const propio = objGuardado(u) || '';
@@ -1662,7 +1782,9 @@ function pintarPesada(K){
   const ts = src.tiradas || [];
   setT(K.nota, aire
     ? 'Cada tirada es una pesada: das las vueltas, juntás lo que cayó y lo pesás en kilos. Si no da, regulan y hacés otra tirada.'
-    : 'En cada tirada colgás las bolsas en bajadas de los dos lados, tirás los metros y pesás en gramos. Si no da, regulan y hacés otra tirada.');
+    : (modulos()===1
+        ? 'En cada tirada colgás las bolsas en las bajadas, tirás los metros y pesás en gramos. La máquina tiene 1 módulo: no hay izquierdo ni derecho.'
+        : 'En cada tirada colgás las bolsas en bajadas de los dos lados, tirás los metros y pesás en gramos. Si regularon un solo lado, en la tirada nueva dejá vacío el otro: queda el de antes.'));
   setT(K.add, ts.length ? 'Regularon: hacer la '+ordinal(ts.length+1)+' tirada' : 'Empezar la 1ra tirada');
   if(!ts.length){
     cont.innerHTML = '<p class="note" style="margin:0">Todavía no hiciste ninguna tirada.</p>';
@@ -1683,6 +1805,22 @@ function pintarPesada(K){
         ${nota}${pie}</div>`;
     }
     const filas = Math.max(t.izq.length, t.der.length);
+    if(modulos()===1){
+      let r1 = '';
+      for(let j=0;j<filas;j++){
+        r1 += `<div class="tir-g uno"><span class="n">${j+1}</span>
+          <div class="celda"><input inputmode="decimal" data-${p}i="${i}-${j}" value="${esc(t.izq[j]||'')}" placeholder="" aria-label="Bajada ${j+1}"><span class="res" data-r${p}i="${i}-${j}">—</span></div>
+        </div>`;
+      }
+      return `<div class="tir">${enc}
+        <div class="tir-g uno cab3"><span></span><span>Bajadas (g)</span></div>
+        ${r1}
+        <button class="act ghost chico" data-${p}a="${i}" style="margin-top:2px">+ Agregar bajada</button>
+        <div class="tres solo">
+          <div class="gral"><span>Prom. de la tirada</span><b data-${p}p="${i}">—</b><small data-${p}pdv="${i}">kg/ha</small></div>
+        </div>
+        ${nota}</div>`;
+    }
     let rows = '';
     for(let j=0;j<filas;j++){
       rows += `<div class="tir-g"><span class="n">${j+1}</span>
@@ -1690,13 +1828,14 @@ function pintarPesada(K){
         <div class="celda"><input inputmode="decimal" data-${p}d="${i}-${j}" value="${esc(t.der[j]||'')}" placeholder="" aria-label="Derecho, bajada ${j+1}"><span class="res" data-r${p}d="${i}-${j}">—</span></div>
       </div>`;
     }
-    return `<div class="tir">${enc}
+    const unLado = i>0 ? `<p class="note un-lado">¿Regularon un solo lado? Dejá el otro vacío: queda el de la tirada anterior.</p>` : '';
+    return `<div class="tir">${enc}${unLado}
       <div class="tir-g cab3"><span></span><span>Izquierdo (g)</span><span>Derecho (g)</span></div>
       ${rows}
       <button class="act ghost chico" data-${p}a="${i}" style="margin-top:2px">+ Agregar bajada</button>
       <div class="tres">
-        <div><span>Prom. izq.</span><b data-${p}pi="${i}">—</b><small>kg/ha</small></div>
-        <div><span>Prom. der.</span><b data-${p}pd="${i}">—</b><small>kg/ha</small></div>
+        <div><span>Prom. izq.</span><b data-${p}pi="${i}">—</b><small data-${p}pis="${i}">kg/ha</small></div>
+        <div><span>Prom. der.</span><b data-${p}pd="${i}">—</b><small data-${p}pds="${i}">kg/ha</small></div>
         <div class="gral"><span>Prom. general</span><b data-${p}p="${i}">—</b><small data-${p}pdv="${i}">kg/ha</small></div>
       </div>
       ${nota}</div>`;
@@ -1747,6 +1886,8 @@ function refrescarPesada(K){
       (t.der||[]).forEach((x,j)=>pon(`[data-r${p}d="${i}-${j}"]`, cel(x, t.r.vD[j])));
       pon(`[data-${p}pi="${i}"]`, isFinite(t.r.pI) ? f(t.r.pI,1) : '—');
       pon(`[data-${p}pd="${i}"]`, isFinite(t.r.pD) ? f(t.r.pD,1) : '—');
+      pon(`[data-${p}pis="${i}"]`, t.r.heredaI!=null ? 'queda de la '+ordinal(t.r.heredaI+1) : 'kg/ha');
+      pon(`[data-${p}pds="${i}"]`, t.r.heredaD!=null ? 'queda de la '+ordinal(t.r.heredaD+1) : 'kg/ha');
       pon(`[data-${p}p="${i}"]`, isFinite(t.r.prom) ? f(t.r.prom,1) : '—');
       pon(`[data-${p}pdv="${i}"]`, isFinite(t.r.desvio) ? 'kg/ha · '+sgn(t.r.desvio)+' %' : 'kg/ha');
       const gr = q(`[data-${p}pdv="${i}"]`); if(gr) gr.parentElement.classList.toggle('fuera', isFinite(t.r.desvio) && !enTol(t.r.desvio));
@@ -1754,7 +1895,9 @@ function refrescarPesada(K){
     const det = r.aire
       ? (isFinite(t.r.vK) ? gx(n(t.kg))+' kg · '+f(t.r.prom,1)+' kg/ha'+conDesvio(t.r) : 'sin pesar')
       : (isFinite(t.r.prom)
-          ? [isFinite(t.r.pI)?'Izq '+f(t.r.pI,1):'', isFinite(t.r.pD)?'Derc '+f(t.r.pD,1):''].filter(Boolean).join(' · ')+' · Prom '+f(t.r.prom,1)+conDesvio(t.r)
+          ? (t.r.uno ? 'Prom '+f(t.r.prom,1)+conDesvio(t.r)
+             : [isFinite(t.r.pI)?'Izq '+f(t.r.pI,1)+(t.r.heredaI!=null?' ('+ordinal(t.r.heredaI+1)+')':''):'',
+                isFinite(t.r.pD)?'Derc '+f(t.r.pD,1)+(t.r.heredaD!=null?' ('+ordinal(t.r.heredaD+1)+')':''):''].filter(Boolean).join(' · ')+' · Prom '+f(t.r.prom,1)+conDesvio(t.r))
           : 'sin pesar');
     pon(`[data-${p}cd="${i}"]`, det);
   });
@@ -1780,13 +1923,16 @@ function cuentasPesada(K){
     if(aire){
       H.push(`<div class="c"><i>pesada:</i> ${cuentaBajada(true, n(t.kg), r.tara, r.factor, d, metros, t.r.vK)} kg/ha</div>`);
     } else {
-      [['Izq', t.izq, t.r.vI, t.r.pI], ['Derc', t.der, t.r.vD, t.r.pD]].forEach(([lado, arr, vals, pr])=>{
+      (t.r.uno ? [['', t.izq, t.r.vI, t.r.pI]] : [['Izq', t.izq, t.r.vI, t.r.pI], ['Derc', t.der, t.r.vD, t.r.pD]]).forEach(([lado, arr, vals, pr])=>{
         const ok = [];
         (arr||[]).forEach((x,j)=>{ if(isFinite(vals[j])){ ok.push(vals[j]);
-          H.push(`<div class="c"><i>${lado}, bajada ${j+1}:</i> ${cuentaBajada(false, n(x), r.tara, r.factor, d, metros, vals[j])} kg/ha</div>`); } });
-        if(ok.length>1) H.push(`<div class="c"><i>promedio ${lado}:</i> (${ok.map(v=>f(v,2)).join(' + ')}) ÷ ${ok.length} = <b>${f(pr,2)}</b> kg/ha</div>`);
+          H.push(`<div class="c"><i>${lado ? lado+', bajada' : 'bajada'} ${j+1}:</i> ${cuentaBajada(false, n(x), r.tara, r.factor, d, metros, vals[j])} kg/ha</div>`); } });
+        if(ok.length>1) H.push(`<div class="c"><i>promedio ${lado || 'de las bajadas'}:</i> (${ok.map(v=>f(v,2)).join(' + ')}) ÷ ${ok.length} = <b>${f(pr,2)}</b> kg/ha</div>`);
       });
-      if(isFinite(t.r.pI) && isFinite(t.r.pD))
+      if(t.r.heredaI!=null) H.push(`<div class="c"><i>izquierdo:</i> sin tocar, queda el de la ${ordinal(t.r.heredaI+1)} tirada = <b>${f(t.r.pI,2)}</b> kg/ha</div>`);
+      if(t.r.heredaD!=null) H.push(`<div class="c"><i>derecho:</i> sin tocar, queda el de la ${ordinal(t.r.heredaD+1)} tirada = <b>${f(t.r.pD,2)}</b> kg/ha</div>`);
+      if(t.r.uno) H.push(`<div class="c"><i>la tirada da:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
+      else if(isFinite(t.r.pI) && isFinite(t.r.pD))
         H.push(`<div class="c"><i>promedio de la tirada:</i> (${f(t.r.pI,2)} + ${f(t.r.pD,2)}) ÷ 2 = <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
       else H.push(`<div class="c"><i>promedio de la tirada, por ahora solo el lado ${t.r.falta==='derecho'?'izquierdo':'derecho'}:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
     }
@@ -2013,6 +2159,7 @@ function pintarFormMaq(){
     $('#mNombre').value = ed.nombre; $('#mSurcos').value = ed.surcos;
     $('#mDist').value = ed.dist;
     $('#mTipo').value = ed.tipo;
+    ponerMod(ed.mod);
   }
   notaTipo();
 }
@@ -2057,6 +2204,11 @@ function pintarGuardados(){
   box.innerHTML = lista.map(c=>{
     const p=[];
     if(esNum(c.semLograda)) p.push(f(c.semLograda, c.unidad==='ml'?1:0)+' '+(c.unidad==='ml'?'sem/ml':'sem/ha'));
+    if(esNum(c.semKg)) p.push('semilla '+f(c.semKg,1)+' kg/ha');
+    if(Array.isArray(c.ambientes)){
+      const am = c.ambientes.filter(a=>a && esNum(a.val));
+      if(am.length){ const u0 = am[0].u; p.push(am.map(a=>String(a.k||'').charAt(0).toUpperCase()+' '+f(a.val, u0==='ha'?0:1)).join(' · ')+' '+(u0==='kg'?'kg/ha':(u0==='ml'?'sem/ml':'sem/ha'))); }
+    }
     if(esNum(c.fertLograda)) p.push(f(c.fertLograda,1)+' kg/ha');
     if(esNum(c.profMin) && esNum(c.profMax) && c.profMin!==c.profMax) p.push('prof '+gx(c.profMin)+' a '+gx(c.profMax)+' cm');
     else if(esNum(c.profProm)) p.push('prof '+f(c.profProm,1)+' cm');
@@ -2091,7 +2243,7 @@ function pintarGuardados(){
    valores y su promedio, y el promedio total de la tirada con su desvío. */
 function lineasPesada(L, titulo, r){
   if(!r.tiradas.some(t=>tieneAlgo(t, r.aire))) return;
-  L.push('', titulo);
+  if(titulo) L.push('', titulo);
   const cola = t => {
     if(isFinite(r.obj)) L.push('Objetivo: '+gx(r.obj)+' kg/ha');
     if(isFinite(t.r.desvio)) L.push('Desvio: '+desvioTol(t.r.desvio));
@@ -2108,11 +2260,19 @@ function lineasPesada(L, titulo, r){
       return;
     }
     const lado = (arr, vals) => (arr||[]).map((x,j)=> isFinite(vals[j]) ? f(vals[j],1)+' kg/ha' : (String(x||'').trim() || null)).filter(Boolean);
-    const a = lado(t.izq, t.r.vI), b = lado(t.der, t.r.vD);
+    const a = lado(t.izq, t.r.vI), b = t.r.uno ? [] : lado(t.der, t.r.vD);
     if(!a.length && !b.length) return;
     L.push('', ordinal(i+1)+' Tirada');
-    if(a.length){ L.push('Izq = '+a.join(' / ')); if(isFinite(t.r.pI)) L.push('Prom = '+f(t.r.pI,1)+' kg/ha'); }
-    if(b.length){ if(a.length) L.push(''); L.push('Derc = '+b.join(' / ')); if(isFinite(t.r.pD)) L.push('Prom = '+f(t.r.pD,1)+' kg/ha'); }
+    if(t.r.uno){
+      L.push('Bajadas = '+a.join(' / '));
+    } else {
+      const sinTocar = (et, k, v) => { L.push(et+' = sin tocar, igual que la '+ordinal(k+1)+' Tirada'); L.push('Prom = '+f(v,1)+' kg/ha'); };
+      if(a.length){ L.push('Izq = '+a.join(' / ')); if(isFinite(t.r.pI)) L.push('Prom = '+f(t.r.pI,1)+' kg/ha'); }
+      else if(t.r.heredaI!=null) sinTocar('Izq', t.r.heredaI, t.r.pI);
+      const hayI = a.length || t.r.heredaI!=null;
+      if(b.length){ if(hayI) L.push(''); L.push('Derc = '+b.join(' / ')); if(isFinite(t.r.pD)) L.push('Prom = '+f(t.r.pD,1)+' kg/ha'); }
+      else if(t.r.heredaD!=null){ if(hayI) L.push(''); sinTocar('Derc', t.r.heredaD, t.r.pD); }
+    }
     if(isFinite(t.r.prom)) L.push('', 'Prom Total: '+f(t.r.prom,1)+' kg/ha');
     cola(t);
   });
@@ -2133,15 +2293,24 @@ function armarMensaje(){
   if(S.lote)  L.push('LOTE: '+S.lote);
   if(cultivo()) L.push('Cultivo: '+cultivo().toUpperCase());
 
-  /* ---- semilla: contada o pesada (chorrillo) ---- */
-  if(modoSem()==='pesando'){
-    lineasPesada(L, 'SEMILLA (pesada):', calcSemPeso());
-  } else if(rs.ok.length){
-    L.push('', 'SEMILLA:', '');
-    rs.vals.forEach((v,i)=>{ if(isFinite(v)) L.push('S'+nroSurco(i)+' = '+f(v,dec)+' '+uni); });
-    L.push('', 'Prom = '+f(rs.prom,dec)+' '+uni);
-    if(isFinite(rs.obj)) L.push('Objetivo: '+f(rs.obj,dec)+' '+uni);
-    if(isFinite(rs.desvio)) L.push('Desvio: '+desvioTol(rs.desvio));
+  /* ---- semilla: contada o pesada (chorrillo); con densidad variable, por ambiente ---- */
+  const semBloque = (L2, conTitulo) => {
+    if(modoSem()==='pesando'){ lineasPesada(L2, conTitulo ? 'SEMILLA (pesada):' : null, calcSemPeso()); return; }
+    const r = calcSem(), d2 = r.u==='ml' ? 1 : 0, u2 = r.u==='ml' ? 'pl/m' : 'sem/ha';
+    if(!r.ok.length) return;
+    if(conTitulo) L2.push('', 'SEMILLA:', '');
+    r.vals.forEach((v,i)=>{ if(isFinite(v)) L2.push('S'+nroSurco(i)+' = '+f(v,d2)+' '+u2); });
+    L2.push('', 'Prom = '+f(r.prom,d2)+' '+u2);
+    if(isFinite(r.obj)) L2.push('Objetivo: '+f(r.obj,d2)+' '+u2);
+    if(isFinite(r.desvio)) L2.push('Desvio: '+desvioTol(r.desvio));
+  };
+  if(!ambOn()) semBloque(L, true);
+  else {
+    const partes = cadaAmbiente(k=>{ const L2 = []; semBloque(L2, false); return L2.length ? ['', AMB_NOM[k]].concat(L2) : []; });
+    if(partes.some(p=>p.length)){
+      L.push('', 'SEMILLA · DENSIDAD VARIABLE'+(modoSem()==='pesando' ? ' (pesada)' : '')+':');
+      partes.forEach(p=>{ L.push(...p); });
+    }
   }
 
   /* ---- fertilizante ---- */
@@ -2310,6 +2479,7 @@ const PDF_SEC  = /^(SEMILLA|FERTILIZANTE|PROFUNDIDAD|CIERRE DE PASADA|Cierre de 
 const PDF_DEST = /^(Prom Total|Promedio Total|Promedio total|Ultima medicion|Última medición|Lo dejamos en|Resultado:)/;
 const PDF_NEG  = /^\d+\S* (Medici[oó]n|Tirada)/i;
 const PDF_FUERA = /^Desvio:.*\(fuera del/i;
+const PDF_AMB = /^(Alta|Media|Baja) densidad$/i;
 function pdfDeInforme(inf){
   const W = 595.28, HH = 841.89, M = 44, AN = W-2*M, CAB = 80, PIE = 44, SEP = 24;
   const C = {ink:'0.10 0.13 0.11', mut:'0.40 0.44 0.41', verde:'0.184 0.369 0.212', hoja2:'0.53 0.71 0.47', bl:'1 1 1',
@@ -2373,10 +2543,11 @@ function pdfDeInforme(inf){
     let col = 0, y = 0, entra = true;
     for(const l of cuerpo){
       if(!l.trim()){ if(y>0) y += lh*0.5; continue; }
-      const kind = PDF_SEC.test(l) ? 'sec' : (PDF_DEST.test(l) ? 'dest' : (PDF_FUERA.test(l) ? 'fuera' : (PDF_NEG.test(l) ? 'neg' : '')));
+      const kind = PDF_SEC.test(l) ? 'sec' : (PDF_DEST.test(l) ? 'dest' : (PDF_FUERA.test(l) ? 'fuera' : (PDF_AMB.test(l) ? 'amb' : (PDF_NEG.test(l) ? 'neg' : ''))));
       const tk = kind==='sec' ? tam*1.1 : tam, alto = kind==='dest' ? lh*1.5 : (kind==='sec' ? lh*1.45 : lh);
       if(kind==='sec' && y>0) y += lh*0.3;
       if(kind==='neg' && y>0) y += lh*0.6;
+      if(kind==='amb' && y>0) y += lh*0.9;
       const partes = pdfPartir(MAY(l), tk, !!kind, anchoCol-(kind==='dest'?14:0));
       for(let q=0;q<partes.length;q++){
         if(y+alto > ALTO){ col++; y = 0; }
@@ -2404,6 +2575,8 @@ function pdfDeInforme(inf){
       tx(p.t, x+7, yT-p.alto*0.5-p.tk*0.30, p.tk, true);
     } else if(p.kind==='fuera'){
       tx(p.t, x, yT-p.tk, p.tk, true, C.rojo);
+    } else if(p.kind==='amb'){
+      tx(p.t, x, yT-p.tk, p.tk, true, C.verde);
     } else {
       tx(p.t, x, yT-p.tk, p.tk, p.kind==='neg');
     }
@@ -2479,6 +2652,7 @@ $('#hojaPDF').addEventListener('click', async ()=>{
   }catch(e){ setT('hojaStamp','Este navegador no me deja crear el archivo.'); }
 });
 /* lo que explica cada ? : corto, como se lo diría alguien en el lote */
+function textoAyudaDens(pesada){ return textoAyuda('densViejo'); }
 function textoAyuda(k){
   const tol = '±'+gx(tolReg())+' %';
   const pesada = (que, src, uni) => porVueltas(src)
@@ -2487,7 +2661,9 @@ function textoAyuda(k){
         'Si el resultado queda fuera de '+tol+', regulan y hacés otra tirada. Vale la última.' ]
     : [ 'Cargá el objetivo en kg/ha, lo que pesa la bolsa vacía en gramos y los metros de la tirada.',
         'En cada tirada colgá bolsas en bajadas de los dos lados, tirá los metros marcados y pesá cada bolsa en gramos. La app saca el promedio izquierdo, el derecho y el general.',
-        'Si el promedio general queda fuera de '+tol+', regulan y hacés otra tirada. Vale la última.' ];
+        modulos()===1
+          ? 'La máquina tiene 1 módulo: no hay izquierdo ni derecho. Si la tirada queda fuera de '+tol+', regulan y hacés otra. Vale la última.'
+          : 'Si el promedio general queda fuera de '+tol+', regulan y hacés otra tirada. Si regularon un solo lado, dejá vacío el otro: queda el de la tirada anterior. Vale la última.' ];
   switch(k){
     case 'lote': return {titulo:'Paso 1 · El lote', texto:[
       'Cargá la fecha, el campo, el lote, el cultivo y el contratista. La fecha viene puesta en hoy.',
@@ -2497,7 +2673,8 @@ function textoAyuda(k){
       'Elegí la sembradora con la que vas a trabajar, o cargá una nueva: nombre, tipo, cantidad de surcos y distancia entre surcos.',
       'La distancia entre surcos se usa en todas las cuentas: medila de centro a centro, en centímetros.',
       'Las máquinas quedan guardadas. Con ✎ corregís una y con × la borrás.' ]};
-    case 'dens': return modoSem()==='pesando'
+    case 'dens': { const a0 = textoAyudaDens(pesada); if(ambOn()) a0.texto = a0.texto.concat(['Densidad variable: elegí el ambiente (ALTA, MEDIA o BAJA) y cargá su objetivo y sus mediciones. Cada uno se controla por separado y sale aparte en el PDF.']); return a0; }
+    case 'densViejo': return modoSem()==='pesando'
       ? {titulo:'Semilla · pesando '+(porVueltas(S.semPeso)?'por vueltas':'por tirada'), texto:pesada('semilla', S.semPeso)}
       : {titulo:'Semilla · contando', texto:[
           'Cargá el objetivo en semillas/ha o en sem/ml, según la receta. El número grande dice cuántas semillas tendrías que encontrar por cada metro.',
@@ -2744,7 +2921,7 @@ $('#segUnidad').querySelectorAll('button').forEach(b=>b.addEventListener('click'
 $('#objSem').addEventListener('input', e=>{
   const k = claveFull();
   S.obj[k] = S.obj[k] || {};
-  S.obj[k][unidad()] = e.target.value;
+  S.obj[k][claveObj(unidad())] = e.target.value;
   guardar(); pintarSem();
 });
 $('#segModoFert').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
@@ -2753,11 +2930,21 @@ $('#segModoFert').querySelectorAll('button').forEach(b=>b.addEventListener('clic
 $('#segModoSp').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
   S.semPeso.modo = b.dataset.v; guardar(); pintarSemPeso();
 }));
+$('#segDensVar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const on = b.dataset.v==='variable';
+  if(on===ambOn()) return;
+  S.amb.on = on; abierta.sem = -1; guardar(); pintarFilas(); pintarSem();
+}));
+$('#segAmb').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const k = b.dataset.v;
+  if(!ambOn() || k===S.amb.act) return;
+  ambGuardarActual(); ambCargar(k); abierta.sem = -1; guardar(); pintarFilas(); pintarSem();
+}));
 $('#segModoSem').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
   S.semModo = b.dataset.v; guardar(); pintarSem();
 }));
 $('#objSemKg').addEventListener('input', e=>{
-  const k = claveFull(); S.obj[k] = S.obj[k] || {}; S.obj[k].semkg = e.target.value;
+  const k = claveFull(); S.obj[k] = S.obj[k] || {}; S.obj[k][claveObj('semkg')] = e.target.value;
   guardar(); refrescarMedsSem(); pintarResumenSemPeso();
 });
 [['spTara','tara'],['spMetros','metros'],['spVueltas','vueltas'],['spM2','m2'],['spTaraKg','taraKg']]
@@ -2811,13 +2998,23 @@ function limpiarMedido(){
   S.cierres = ['',''];
   S.fert.tiradas = [];
   S.semPeso.tiradas = [];
+  S.ambData = {};
   abierta.fert = abierta.sem = -1;
 }
 /* cada sección tiene su botón: limpia lo medido ahí y no toca lo demás */
-botonBorrar('limpiarDens',   'Limpiar lo medido en densidad',      ()=>{ S.surcos = vacioSurcos(); S.semPeso.tiradas = []; });
-botonBorrar('limpiarFert',   'Limpiar lo medido en fertilizante',  ()=>{ S.fert.tiradas = []; });
-botonBorrar('limpiarProf',   'Limpiar la profundidad',             ()=>{ S.prof = {min:'', max:''}; });
-botonBorrar('limpiarCierre', 'Limpiar el cierre de pasada',        ()=>{ S.cierres = ['','']; });
+function botonLimpiar(id, titulo, texto, accion){
+  const b = $('#'+id); if(!b) return;
+  b.addEventListener('click', ev=>{
+    ev.preventDefault(); ev.stopPropagation();
+    cartel({titulo: titulo(), texto, si:'Sí, limpiar', no:'No', alSi:()=>{ accion(); guardar(); pintarTodo(); }});
+  });
+}
+botonLimpiar('limpiarDens', ()=> ambOn() ? '¿Limpiar lo medido en '+AMB_NOM[S.amb.act].toUpperCase()+'?' : '¿Limpiar lo medido en densidad?',
+  'Se borran los surcos contados y las tiradas de semilla. El objetivo queda.', ()=>{ S.surcos = vacioSurcos(); S.semPeso.tiradas = []; abierta.sem = -1; });
+botonLimpiar('limpiarFert', ()=>'¿Limpiar lo medido en fertilizante?',
+  'Se borran las tiradas. El objetivo, la bolsa vacía y los metros quedan.', ()=>{ S.fert.tiradas = []; abierta.fert = -1; });
+botonLimpiar('limpiarProf', ()=>'¿Limpiar la profundidad?', 'Se borra la medida de profundidad.', ()=>{ S.prof = {min:'', max:''}; });
+botonLimpiar('limpiarCierre', ()=>'¿Limpiar el cierre de pasada?', 'Se borran las dos medidas del empalme.', ()=>{ S.cierres = ['','']; });
 botonBorrar('btnLimpiar',    'Limpiar todo lo medido',             ()=>{ limpiarMedido(); });
 
 /* ---------------- máquinas ---------------- */
@@ -2829,15 +3026,19 @@ function notaTipo(){
 function limpiarFormMaq(){
   ['mNombre','mSurcos','mDist'].forEach(id=>{ $('#'+id).value=''; });
   $('#mTipo').value = 'grueso';
+  ponerMod('2');
   S.edit='';
 }
 
+function ponerMod(v){ $('#mMod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===(v==='1'?'1':'2')))); }
+$('#mMod').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>ponerMod(b.dataset.v)));
 $('#btnCancelarMaq').addEventListener('click', ()=>{ limpiarFormMaq(); maqForm = false; setT('maqStamp',''); guardar(); pintarTodo(); });
 
 $('#btnGuardarMaq').addEventListener('click', ()=>{
   const datos = {
     nombre: $('#mNombre').value.trim(), tipo: $('#mTipo').value,
-    surcos: $('#mSurcos').value.trim(), dist: $('#mDist').value.trim()
+    surcos: $('#mSurcos').value.trim(), dist: $('#mDist').value.trim(),
+    mod: $('#mMod [aria-pressed="true"]') && $('#mMod [aria-pressed="true"]').dataset.v==='1' ? '1' : '2'
   };
   const falta = [];
   if(!datos.nombre) falta.push(['mNombre','el nombre']);
@@ -2895,7 +3096,12 @@ function snapshot(){
     maquina: m?m.nombre:'', tipoMaq: m?tipoNombre(m):'',
     surcosMaq: m?n(m.surcos):NaN, dist: m?n(m.dist):NaN,
     unidad: rs.u,
-    semObjetivo: rs.obj, semLograda: rs.prom, semDesvio: rs.desvio, semN: rs.ok.length,
+    semObjetivo: ambOn() ? NaN : rs.obj, semLograda: ambOn() ? NaN : rs.prom, semDesvio: ambOn() ? NaN : rs.desvio, semN: ambOn() ? 0 : rs.ok.length,
+    semPesoN: (!ambOn() && modoSem()==='pesando') ? calcSemPeso().tiradas.filter(t=>isFinite(t.r.prom)).length : 0,
+    semKg: (!ambOn() && modoSem()==='pesando') ? calcSemPeso().val : NaN,
+    ambientes: ambOn() ? cadaAmbiente(k=>{ const pes = modoSem()==='pesando', r = pes ? calcSemPeso() : calcSem();
+        return {k, modo: pes ? 'pesando' : 'contando', u: pes ? 'kg' : r.u, obj: r.obj, val: pes ? r.val : r.prom, desvio: r.desvio,
+                n: pes ? r.tiradas.filter(t=>isFinite(t.r.prom)).length : r.ok.length}; }) : null,
     semMin: rs.min, semMax: rs.max, semCV: rs.cv,
     semMl: rs.promMl, semHa: rs.semHa, plM2: rs.plM2, cadaCm: rs.cadaCm,
     fertObjetivo: rf.obj, fertLograda: rf.val, fertDesvio: rf.desvio,
@@ -2923,7 +3129,7 @@ function snapshot(){
 }
 
 function hayAlgo(c){
-  return !!c && (c.semN>0 || (c.detFert||[]).length>0 || c.profN>0 || c.cierreN>0);
+  return !!c && (c.semN>0 || c.semPesoN>0 || (c.ambientes||[]).some(a=>a.n>0) || (c.detFert||[]).length>0 || c.profN>0 || c.cierreN>0);
 }
 
 function guardarControl(){
