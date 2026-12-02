@@ -341,6 +341,26 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 #ambTabla .ln.act span{color:var(--ink);font-weight:700}
 #ambTabla b.ok{color:var(--ok)}
 #ambTabla b.bad{color:var(--bad)}
+
+/* módulos: más de 3 columnas se corren de costado */
+.tir-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tres.mods{display:grid;gap:8px}
+/* campos y lotes */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{font:inherit;font-size:14px;font-weight:700;padding:9px 14px;border-radius:20px;border:1.5px solid var(--card);background:#fff;color:var(--card);cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;min-width:44px}
+.chip small{font-size:10.5px;font-weight:600;opacity:.75;margin-top:2px}
+.chip[aria-pressed="true"]{background:var(--card);color:#fff}
+.lg-campo{border-top:1px solid var(--line);padding:10px 0}
+.lg-c{display:flex;align-items:center;gap:8px}
+.lg-c span{color:var(--muted);font-size:12.5px}
+.lg-c .del{margin-left:auto}
+.lg-lotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lg-tag{display:inline-flex;align-items:center;gap:6px;background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:3px 3px 3px 11px;font-size:13.5px;font-weight:700}
+.lg-tag small{color:var(--muted);font-size:11px;font-weight:600}
+.lg-tag button{border:0;background:transparent;color:var(--muted);font-size:17px;width:26px;height:26px;cursor:pointer;line-height:1}
+.tir-scroll .celda{flex-direction:column;align-items:stretch;gap:2px}
+.tir-scroll .celda .res{flex:0 0 auto;text-align:center}
+.tir-scroll .cab3 span{text-align:center}
 </style>
 </head>
 <body>
@@ -362,6 +382,15 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
   <div class="block paso" id="paso1">
     <div class="paso-h"><span class="num" id="num1">1</span><h2>El lote</h2><button class="ayuda" type="button" data-ayuda="lote" aria-label="Ayuda: el lote">?</button></div>
     <div id="p1Form">
+      <div id="rapido" hidden>
+        <label class="rotu">Elegí el campo</label>
+        <div class="chips" id="chipsCampo"></div>
+        <div id="rapidoLotes" hidden>
+          <label class="rotu">Elegí el lote</label>
+          <div class="chips" id="chipsLote"></div>
+        </div>
+        <p class="note" style="margin:0 0 12px">O escribilo abajo. Los campos y lotes se guardan solos al confirmar, y se ordenan en AJUSTES.</p>
+      </div>
       <div class="grid2">
         <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
         <div class="field"><label for="campo">Campo</label><input id="campo" placeholder=""></div>
@@ -405,12 +434,9 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
         <div class="field"><label for="mDist">Distancia entre surcos (cm)</label><input id="mDist" inputmode="decimal" placeholder=""></div>
       </div>
     <div class="field">
-      <label>Módulos de fertilizante</label>
-      <div class="seg" id="mMod">
-        <button type="button" data-v="2" aria-pressed="true">2 · izq. y der.</button>
-        <button type="button" data-v="1" aria-pressed="false">1 solo</button>
-      </div>
-      <p class="note" style="margin:6px 0 0">Con 1 módulo no hay izquierdo ni derecho. Vale para el fertilizante y la semilla pesada.</p>
+      <label for="mMod">Módulos de fertilizante</label>
+      <input id="mMod" inputmode="numeric" value="2">
+      <p class="note" style="margin:6px 0 0">1: sin izquierdo ni derecho · 2: izquierdo y derecho · 3: izquierdo, centro y derecho · 4 o más: módulo 1, 2, 3… Vale para el fertilizante y la semilla pesada.</p>
     </div>
       <p class="note" id="mNota" style="margin:0 0 12px"></p>
       <p class="falta" id="maqStamp"></p>
@@ -468,7 +494,7 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
       </div>
     </div>
     <div class="lines" id="ambTabla" style="margin-top:10px"></div>
-    <p class="note" style="margin:8px 0 0">Cada ambiente tiene su objetivo y sus mediciones, y sale aparte en el PDF. El fertilizante es uno solo para todo el lote.</p>
+    <p class="note" style="margin:8px 0 0">Cada ambiente tiene su objetivo y sus mediciones, y sale aparte en el PDF.</p>
   </div>
 
 <div id="semContando">
@@ -596,7 +622,30 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 
   <div class="block">
     <div class="field" style="margin:0">
-      <label for="objFert">Objetivo kg/ha</label>
+      <label>Dosis</label>
+      <div class="seg" id="segFertVar">
+        <button data-v="fija" aria-pressed="true">fija</button>
+        <button data-v="variable" aria-pressed="false">variable</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="block amb-box" id="ambBoxF" hidden>
+    <div class="field" style="margin:0">
+      <label>Ambiente que estás regulando</label>
+      <div class="seg" id="segAmbF">
+        <button data-v="alta" aria-pressed="true">alta</button>
+        <button data-v="media" aria-pressed="false">media</button>
+        <button data-v="baja" aria-pressed="false">baja</button>
+      </div>
+    </div>
+    <div class="lines" id="ambTablaF" style="margin-top:10px"></div>
+    <p class="note" style="margin:8px 0 0">Cada ambiente tiene su objetivo de fertilizante y sus tiradas, y sale aparte en el PDF.</p>
+  </div>
+
+  <div class="block">
+    <div class="field" style="margin:0">
+      <label for="objFert" id="lblObjFert">Objetivo kg/ha</label>
       <input id="objFert" inputmode="decimal">
     </div>
     <p class="note" id="fertNota" style="margin:8px 0 0"></p>
@@ -761,6 +810,26 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
   </div>
 
   <div class="block">
+    <h2>Campos y lotes</h2>
+    <p class="note" style="margin:0 0 10px">Se eligen con un toque en el paso 1. Se guardan solos cada vez que confirmás un lote.</p>
+    <div id="lgLista"></div>
+    <h3 class="sub3">Agregar a mano</h3>
+    <div class="grid2">
+      <div class="field"><label for="lgCampo">Campo</label><input id="lgCampo" autocomplete="off"></div>
+      <div class="field"><label for="lgLote">Lote</label><input id="lgLote" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="lgCultivo">Cultivo (si querés)</label><input id="lgCultivo" autocomplete="off"></div>
+    <button class="act ghost" id="lgAgregar" type="button">+ Agregar</button>
+    <h3 class="sub3" style="margin-top:16px">Desde un Excel</h3>
+    <p class="note" style="margin:0 0 10px">Columna A el campo, columna B el lote y, si querés, columna C el cultivo. Subí el archivo (.xlsx o .csv), o copiá las celdas en Excel y pegalas abajo.</p>
+    <label class="archivo" for="lgArchivo">Subir el Excel</label>
+    <input type="file" id="lgArchivo" accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div class="field" style="margin-top:12px"><label for="lgPegar">O pegá acá las celdas</label><textarea id="lgPegar" rows="4"></textarea></div>
+    <button class="act ghost" id="lgPegarBtn" type="button">Agregar lo pegado</button>
+    <p class="note" id="lgMsj" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="block">
     <h2>Regla para regular</h2>
     <div class="field" style="margin:0"><label for="tolReg">Tolerancia contra el objetivo (± %)</label><input id="tolReg" inputmode="decimal"></div>
     <p class="note" id="tolNota"></p>
@@ -819,7 +888,7 @@ h2.sub-h{display:flex;align-items:center;gap:10px}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const VERSION_APP = '2.9';
+const VERSION_APP = '3.0';
 /* lo guardado vuelve del celular con los "no hay dato" convertidos en null:
    para saber si un número guardado existe hay que preguntar así */
 const esNum = x => typeof x==='number' && isFinite(x);
@@ -879,6 +948,10 @@ const vacio5 = ()=>['','','','',''];
 /* densidad variable: los tres ambientes del lote */
 const AMBS = ['alta','media','baja'];
 const AMB_NOM = {alta:'Alta densidad', media:'Media densidad', baja:'Baja densidad'};
+const AMB_NOM_F = {alta:'Alta', media:'Media', baja:'Baja'};
+/* para comparar nombres sin importar tildes ni mayúsculas */
+function sinAcento(s){ return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function claveLote(c, l){ return sinAcento(c)+'|'+sinAcento(l); }
 
 const S = {
   fecha:'', campo:'', lote:'', cultivo:'', contratista:'', notas:'',
@@ -891,6 +964,8 @@ const S = {
   rangos:{},                 /* por cultivo: [min, max] */
   surcos: vacioSurcos(),
   amb:{on:false, act:'alta'}, ambData:{},   /* densidad variable */
+  ambF:{on:false, act:'alta'}, ambDataF:{}, /* fertilizante variable */
+  lotesG:[],                                 /* campos y lotes guardados */
   prof: {min:'', max:''},   /* la semilla quedó entre tanto y tanto */
   cierres: ['',''],
   fert:{ tara:'', metros:'', taraKg:'', vueltas:'', m2:'', tiradas:[] },
@@ -926,7 +1001,7 @@ function normalizar(){
       nombre: txt(m.nombre) || 'Sin nombre',
       tipo: (m.tipo==='fino' || m.tipo==='granofino' || m.tipo==='airdrill') ? 'fino' : 'grueso',
       surcos: txt(m.surcos), dist: txt(m.dist), vueltas: txt(m.vueltas), m2: txt(m.m2),
-      mod: m.mod==='1' ? '1' : '2'   /* módulos de fertilizante */
+      mod: (v => String(v>=1 && v<=12 ? v : 2))(parseInt(m.mod,10))   /* módulos de fertilizante */
     }));
   }
   if(!S.maquinas.some(m=>m.id===S.maqId)) S.maqId = S.maquinas.length ? S.maquinas[0].id : '';
@@ -968,8 +1043,15 @@ function normalizar(){
      Antes eran "mediciones" sueltas, una por lado; ahora se agrupan en tiradas:
      cada tirada tiene el lado izquierdo y el derecho (o una pesada, por vueltas). */
   const idT = ()=>'t'+Math.random().toString(36).slice(2,8);
-  const parejo = t => { const k = Math.max(t.izq.length, t.der.length, 1);
-    while(t.izq.length<k) t.izq.push(''); while(t.der.length<k) t.der.push(''); return t; };
+  /* cada tirada guarda una lista de bajadas por módulo (antes: izquierdo y derecho) */
+  const parejo = t => {
+    let m = Array.isArray(t.m) ? t.m.map(a=>Array.isArray(a) ? a.map(txt) : [])
+                               : [Array.isArray(t.izq) ? t.izq.map(txt) : [], Array.isArray(t.der) ? t.der.map(txt) : []];
+    if(!m.length) m = [[]];
+    const k = Math.max(1, ...m.map(a=>a.length));
+    m.forEach(a=>{ while(a.length<k) a.push(''); });
+    return {id: txt(t.id) || idT(), m, kg: txt(t.kg), nota: txt(t.nota)};
+  };
   [S.fert, S.semPeso].forEach(X=>{
     ['tara','metros','taraKg','vueltas','m2'].forEach(k=>{ X[k] = txt(X[k]); });
     X.modo = X.modo==='vueltas' ? 'vueltas' : 'tirada';
@@ -994,12 +1076,7 @@ function normalizar(){
       }
     }
     delete X.meds;
-    X.tiradas = X.tiradas.filter(t=>t && typeof t==='object').map(t=>parejo({
-      id: txt(t.id) || idT(),
-      izq: Array.isArray(t.izq) ? t.izq.map(txt) : [],
-      der: Array.isArray(t.der) ? t.der.map(txt) : [],
-      kg: txt(t.kg), nota: txt(t.nota)
-    }));
+    X.tiradas = X.tiradas.filter(t=>t && typeof t==='object').map(parejo);
   });
 
   /* densidad variable: ALTA, MEDIA y BAJA, cada una con sus mediciones.
@@ -1008,13 +1085,26 @@ function normalizar(){
   S.amb = {on: S.amb.on===true, act: AMBS.includes(S.amb.act) ? S.amb.act : 'alta'};
   if(!S.ambData || typeof S.ambData!=='object') S.ambData = {};
   const normSur = a => (Array.isArray(a) && a.length) ? a.map(x => (x && typeof x==='object') ? {n:txt(x.n), s:txt(x.s), m:txt(x.m)} : {n:'', s:txt(x), m:''}) : vacioSurcos();
-  const normTir = a => (Array.isArray(a) ? a : []).filter(t=>t && typeof t==='object').map(t=>parejo({
-    id: txt(t.id) || idT(), izq: Array.isArray(t.izq) ? t.izq.map(txt) : [], der: Array.isArray(t.der) ? t.der.map(txt) : [], kg: txt(t.kg), nota: txt(t.nota)}));
+  const normTir = a => (Array.isArray(a) ? a : []).filter(t=>t && typeof t==='object').map(parejo);
   Object.keys(S.ambData).forEach(k=>{
     const d = S.ambData[k];
     if(!AMBS.includes(k) || !d || typeof d!=='object'){ delete S.ambData[k]; return; }
     S.ambData[k] = {surcos: normSur(d.surcos), tiradas: normTir(d.tiradas)};
   });
+  /* fertilizante variable: lo mismo, con las tiradas de fertilizante */
+  if(!S.ambF || typeof S.ambF!=='object') S.ambF = {};
+  S.ambF = {on: S.ambF.on===true, act: AMBS.includes(S.ambF.act) ? S.ambF.act : 'alta'};
+  if(!S.ambDataF || typeof S.ambDataF!=='object') S.ambDataF = {};
+  Object.keys(S.ambDataF).forEach(k=>{
+    const d = S.ambDataF[k];
+    if(!AMBS.includes(k) || !d || typeof d!=='object'){ delete S.ambDataF[k]; return; }
+    S.ambDataF[k] = {tiradas: normTir(d.tiradas)};
+  });
+  /* campos y lotes guardados */
+  const vistos = new Set();
+  S.lotesG = (Array.isArray(S.lotesG) ? S.lotesG : []).filter(x=>x && typeof x==='object')
+    .map(x=>({campo: txt(x.campo).trim(), lote: txt(x.lote).trim(), cultivo: txt(x.cultivo).trim()}))
+    .filter(x=>{ const k = claveLote(x.campo, x.lote); if(!x.campo || vistos.has(k)) return false; vistos.add(k); return true; });
 
   ['unidad','obj','rangos'].forEach(k=>{ if(!S[k] || typeof S[k]!=='object') S[k] = {}; });
   if(!Array.isArray(S.controles)) S.controles = [];
@@ -1095,7 +1185,7 @@ guardar();
 
 function cultivo(){ return String(S.cultivo||'').trim(); }
 function baseCultivo(){
-  const c = cultivo().toUpperCase();
+  const c = sinAcento(cultivo()).toUpperCase();   /* MAÍZ TARDÍO también es maíz */
   return CULTIVOS.find(k => c.indexOf(k)>=0) || '';
 }
 function claveCult(){ return baseCultivo() || cultivo().toUpperCase() || '—'; }
@@ -1103,7 +1193,12 @@ function claveFull(){ return (S.campo||'')+'|'+(S.lote||'')+'|'+claveCult(); }
 /* con densidad variable, cada ambiente tiene su objetivo de semilla */
 function ambOn(){ return !!(S.amb && S.amb.on); }
 const SEM_OBJ = ['ha','ml','semkg'];
-function claveObj(k){ return (ambOn() && SEM_OBJ.includes(k)) ? k+'@'+S.amb.act : k; }
+function ambOnF(){ return !!(S.ambF && S.ambF.on); }
+function claveObj(k){
+  if(ambOn() && SEM_OBJ.includes(k)) return k+'@'+S.amb.act;
+  if(k==='fert' && ambOnF()) return 'fert@'+S.ambF.act;
+  return k;
+}
 function objGuardado(k){ return (S.obj[claveFull()]||{})[claveObj(k)]; }
 function ambGuardarActual(){ S.ambData[S.amb.act] = {surcos:S.surcos, tiradas:S.semPeso.tiradas}; }
 function ambCargar(k){
@@ -1121,8 +1216,46 @@ function cadaAmbiente(fn){
   ambCargar(act);
   return out;
 }
-/* módulos de fertilizante de la máquina: 1 (sin izquierdo ni derecho) o 2 */
-function modulos(){ const m = maquina(); return (m && m.mod==='1') ? 1 : 2; }
+function ambGuardarActualF(){ S.ambDataF[S.ambF.act] = {tiradas:S.fert.tiradas}; }
+function ambCargarF(k){
+  const d = S.ambDataF[k] || {};
+  S.fert.tiradas = Array.isArray(d.tiradas) ? d.tiradas : [];
+  S.ambF.act = k;
+}
+function cadaAmbienteF(fn){
+  if(!ambOnF()) return [fn(null)];
+  ambGuardarActualF();
+  const act = S.ambF.act, out = [];
+  AMBS.forEach(k=>{ ambCargarF(k); out.push(fn(k)); });
+  ambCargarF(act);
+  return out;
+}
+/* módulos de fertilizante de la máquina: los que tenga (1 = sin izquierdo ni derecho) */
+function modulos(){ const m = maquina(), v = m ? parseInt(m.mod,10) : 2; return (v>=1 && v<=12) ? v : 2; }
+function nombresMod(N){
+  return N===1 ? ['Bajadas'] : N===2 ? ['Izquierdo','Derecho'] : N===3 ? ['Izquierdo','Centro','Derecho']
+       : Array.from({length:N}, (_,k)=>'Módulo '+(k+1));
+}
+function cortosMod(N){
+  return N===1 ? ['Bajadas'] : N===2 ? ['Izq','Derc'] : N===3 ? ['Izq','Centro','Derc'] : Array.from({length:N}, (_,k)=>'M'+(k+1));
+}
+function etiqProm(N, k){ return N===2 ? ['Prom. izq.','Prom. der.'][k] : N===3 ? ['Prom. izq.','Prom. centro','Prom. der.'][k] : 'Prom. M'+(k+1); }
+function asegurarMods(t, N){
+  if(!Array.isArray(t.m)) t.m = [];
+  const k = Math.max(1, ...t.m.map(a=>a.length));
+  while(t.m.length<N) t.m.push(Array(k).fill(''));
+  t.m.forEach(a=>{ while(a.length<k) a.push(''); });
+  return t;
+}
+/* campos y lotes guardados: se suman solos al confirmar un lote, a mano o desde un Excel */
+function guardarLoteG(campo, lote, cultivo, pisar){
+  campo = String(campo||'').trim(); lote = String(lote||'').trim(); cultivo = String(cultivo||'').trim();
+  if(!campo) return false;
+  const k = claveLote(campo, lote), ex = S.lotesG.find(x=>claveLote(x.campo, x.lote)===k);
+  if(ex){ if(cultivo && (pisar || !ex.cultivo)) ex.cultivo = cultivo; return false; }
+  S.lotesG.push({campo, lote, cultivo});
+  return true;
+}
 
 function maquina(){ return S.maquinas.find(m=>m.id===S.maqId) || S.maquinas[0] || null; }
 /* Los tipos de máquina. Para las cuentas hay dos familias: el air drill, que se
@@ -1235,46 +1368,47 @@ function valorDe(x, factor, tara){
 }
 const media = a => a.length ? a.reduce((p,q)=>p+q,0)/a.length : NaN;
 const conAlgo = v => String(v==null?'':v).trim()!=='';
-function tieneAlgo(t, aire){ return aire ? conAlgo(t.kg) : ((t.izq||[]).some(conAlgo) || (t.der||[]).some(conAlgo)); }
+function tieneAlgo(t, aire){ return aire ? conAlgo(t.kg) : (t.m||[]).slice(0, modulos()).some(a=>(a||[]).some(conAlgo)); }
 
 function calcTirada(t, src, obj){
   const aire = porVueltas(src);
   const {f:factor} = factorDe(src), tara = taraDe(src);
-  const uno = modulos()===1;
-  let vI = [], vD = [], pI = NaN, pD = NaN, vK = NaN, prom;
+  const N = modulos();
+  const vals = [], proms = [];
+  let vK = NaN, prom;
   if(aire){
     vK = valorDe(t.kg, factor, tara); prom = vK;
   } else {
-    vI = (t.izq||[]).map(x=>valorDe(x, factor, tara));
-    vD = uno ? [] : (t.der||[]).map(x=>valorDe(x, factor, tara));
-    pI = media(vI.filter(v=>isFinite(v)));
-    pD = uno ? NaN : media(vD.filter(v=>isFinite(v)));
-    /* la tirada vale el promedio de los dos lados */
-    prom = media([pI,pD].filter(v=>isFinite(v)));
+    for(let k=0;k<N;k++){
+      const a = (((t.m||[])[k])||[]).map(x=>valorDe(x, factor, tara));
+      vals.push(a); proms.push(media(a.filter(v=>isFinite(v))));
+    }
+    /* la tirada vale el promedio de los módulos */
+    prom = media(proms.filter(v=>isFinite(v)));
   }
   const desvio = (isFinite(prom)&&isFinite(obj)&&obj>0) ? (prom-obj)/obj*100 : NaN;
-  const falta = (aire || uno) ? '' : (isFinite(pI) && !isFinite(pD) ? 'derecho' : (!isFinite(pI) && isFinite(pD) ? 'izquierdo' : ''));
-  return {aire, uno, vI, vD, pI, pD, vK, prom, desvio, falta, factor, tara};
+  const faltan = (aire || N===1 || !proms.some(v=>isFinite(v))) ? [] : proms.map((v,k)=>isFinite(v) ? -1 : k).filter(k=>k>=0);
+  return {aire, N, uno: !aire && N===1, vals, proms, hereda: proms.map(()=>null), vK, prom, desvio, faltan, factor, tara};
 }
 
 /* Lo dejamos en: la última tirada, que es la que quedó después de regular. */
 function calcPesada(src, obj){
   const aire = porVueltas(src);
   const tiradas = (src.tiradas||[]).map(t=>Object.assign({}, t, {r: calcTirada(t, src, obj)}));
-  /* con dos módulos se puede repetir un solo lado: el otro queda como estaba */
-  if(!aire && modulos()===2){
-    let lastI = null, lastD = null;
+  /* se puede repetir un solo módulo: los que no se pesaron quedan como estaban */
+  if(!aire && modulos()>1){
+    const last = [];
     tiradas.forEach((t,i)=>{
-      const r = t.r, ownI = isFinite(r.pI), ownD = isFinite(r.pD);
-      if(!ownI && ownD && lastI){ r.pI = lastI.v; r.heredaI = lastI.i; }
-      if(!ownD && ownI && lastD){ r.pD = lastD.v; r.heredaD = lastD.i; }
-      if(r.heredaI!=null || r.heredaD!=null){
-        r.prom = (r.pI+r.pD)/2;
-        r.desvio = (isFinite(obj)&&obj>0) ? (r.prom-obj)/obj*100 : NaN;
-        r.falta = '';
+      const r = t.r, propios = r.proms.map(v=>isFinite(v));
+      if(propios.some(Boolean)){
+        r.proms.forEach((v,k)=>{ if(!propios[k] && last[k]){ r.proms[k] = last[k].v; r.hereda[k] = last[k].i; } });
+        if(r.hereda.some(x=>x!=null)){
+          r.prom = media(r.proms.filter(v=>isFinite(v)));
+          r.desvio = (isFinite(obj)&&obj>0) ? (r.prom-obj)/obj*100 : NaN;
+          r.faltan = r.proms.map((v,k)=>isFinite(v) ? -1 : k).filter(k=>k>=0);
+        }
       }
-      if(isFinite(r.pI)) lastI = {v:r.pI, i: r.heredaI!=null ? r.heredaI : i};
-      if(isFinite(r.pD)) lastD = {v:r.pD, i: r.heredaD!=null ? r.heredaD : i};
+      r.proms.forEach((v,k)=>{ if(isFinite(v)) last[k] = {v, i: r.hereda[k]!=null ? r.hereda[k] : i}; });
     });
   }
   const ult = tiradas.filter(t=>isFinite(t.r.prom)).pop() || null;
@@ -1347,21 +1481,21 @@ function pintarLote(){
    objetivo o de las otras bajadas), al salir del casillero la app pregunta.
    No bloquea nada: si está bien, se acepta y no vuelve a preguntar.          */
 const aceptados = new Set();
-function rarezaPesada(K, i, lado, j){
-  const src = K.src(), r = K.calc(), t = r.tiradas[i];
+function rarezaPesada(K, i, k, j){
+  const r = K.calc(), t = r.tiradas[i];
   if(!t) return '';
   const aire = r.aire;
-  const x = aire ? t.kg : (lado==='izq' ? t.izq : t.der)[j];
+  const x = aire ? t.kg : (((t.m||[])[k])||[])[j];
   const br = n(x);
   if(!conAlgo(x) || !isFinite(br)) return '';
-  const u = aire ? 'kg' : 'g', v = aire ? t.r.vK : (lado==='izq' ? t.r.vI : t.r.vD)[j];
+  const u = aire ? 'kg' : 'g', v = aire ? t.r.vK : ((t.r.vals[k])||[])[j];
   if(r.tara>0 && br<=r.tara) return `Cargaste ${gx(br)} ${u} y la bolsa vacía pesa ${gx(r.tara)} ${u}: así no queda nada de producto.`+(aire ? '' : ' ¿Lo cargaste en kilos? Acá va en gramos.');
   if(!aire && br<20) return `${gx(br)} g es muy poco para una bajada. ¿Lo cargaste en kilos? Acá va en gramos.`;
   if(aire && br>200) return `${gx(br)} kg es muchísimo para una regulación. ¿Lo cargaste en gramos? Acá va en kilos.`;
   if(isFinite(v) && isFinite(r.obj) && r.obj>0 && (v>r.obj*1.5 || v<r.obj*0.5))
     return `Esta pesada da ${f(v,1)} kg/ha y el objetivo es ${gx(r.obj)} kg/ha. ¿Está bien cargado?`;
   if(!aire && isFinite(v)){
-    const otros = t.r.vI.concat(t.r.vD).filter(w=>isFinite(w));
+    const otros = [].concat(...t.r.vals).filter(w=>isFinite(w));
     if(otros.length>=3){
       const ord = otros.slice().sort((a,b)=>a-b), med = ord[Math.floor(ord.length/2)];
       if(med>0 && Math.abs(v-med)/med>0.25) return `Esta bajada da ${f(v,1)} kg/ha y las otras andan cerca de ${f(med,1)}. ¿Está bien cargada, o hay una bajada tapada?`;
@@ -1395,8 +1529,7 @@ document.addEventListener('change', ev=>{
   if(!e || !e.dataset || e.tagName!=='INPUT') return;
   for(const K of [PES.fert, PES.sem]){
     const p = K.p, d = e.dataset;
-    if(d[p+'i']!==undefined){ const [i,j]=d[p+'i'].split('-').map(Number); return preguntarSiRaro(e, rarezaPesada(K,i,'izq',j)); }
-    if(d[p+'d']!==undefined){ const [i,j]=d[p+'d'].split('-').map(Number); return preguntarSiRaro(e, rarezaPesada(K,i,'der',j)); }
+    if(d[p+'v']!==undefined){ const [i,k,j]=d[p+'v'].split('-').map(Number); return preguntarSiRaro(e, rarezaPesada(K,i,k,j)); }
     if(d[p+'k']!==undefined){ return preguntarSiRaro(e, rarezaPesada(K,+d[p+'k'],'kg',0)); }
   }
   if(e.dataset.ss!==undefined) return preguntarSiRaro(e, rarezaSurco(+e.dataset.ss, 's'));
@@ -1467,7 +1600,7 @@ function filasMaq(m){
               ['Surcos', n(m.surcos)>0 ? f(n(m.surcos),0) : 'falta'],
               ['Distancia entre surcos', n(m.dist)>0 ? f(n(m.dist),1)+' cm' : 'falta']];
   if(n(m.surcos)>0 && n(m.dist)>0) fl.push(['Ancho de labor', f(n(m.surcos)*n(m.dist)/100,2)+' m']);
-  fl.push(['Módulos de fertilizante', m.mod==='1' ? '1 solo' : '2 (izq. y der.)']);
+  { const v = parseInt(m.mod,10) || 2; fl.push(['Módulos de fertilizante', v===1 ? '1 solo' : v===2 ? '2 (izq. y der.)' : v===3 ? '3 (izq., centro y der.)' : String(v)]); }
   return fl;
 }
 const filasHTML = fl => fl.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
@@ -1563,7 +1696,7 @@ $('#btnOkLote').addEventListener('click', ()=>{
     filas:[['Fecha', fechaEscrita()], ['Campo', S.campo], ['Lote', S.lote], ['Cultivo', cultivo().toUpperCase()], ['Contratista', S.contratista || '—']],
     aviso: baseCultivo() ? '' : 'No reconozco el cultivo, así que la semilla arranca en semillas/ha. Igual anda todo.',
     si:'Sí, confirmar', no:'Corregir',
-    alSi:()=>{ S.okLote = true; guardar(); pintarTodo(); irAlPaso('paso2'); }});
+    alSi:()=>{ S.okLote = true; guardarLoteG(S.campo, S.lote, S.cultivo, true); guardar(); pintarTodo(); irAlPaso('paso2'); }});
 });
 $('#btnCambiarLote').addEventListener('click', ()=>{ S.okLote = false; guardar(); pintarTodo(); irAlPaso('paso1'); });
 $('#btnCambiarMaq').addEventListener('click', ()=>{ S.okMaq = false; guardar(); pintarTodo(); irAlPaso('paso2'); });
@@ -1575,7 +1708,7 @@ function resumenMaq(m){
   if(n(m.surcos)>0) p.push(f(n(m.surcos),0)+' surcos');
   if(n(m.dist)>0) p.push('a '+f(n(m.dist),1)+' cm');
   if(n(m.surcos)>0 && n(m.dist)>0) p.push(f(n(m.surcos)*n(m.dist)/100,2)+' m de ancho');
-  if(m.mod==='1') p.push('1 módulo');
+  if(String(m.mod)!=='2') p.push(m.mod+(String(m.mod)==='1' ? ' módulo' : ' módulos'));
   
   return p.join(' · ');
 }
@@ -1686,6 +1819,7 @@ function tablaAmb(){
 }
 function pintarSem(){
   pintarSubs();
+  pintarRapido();
   const vari = ambOn();
   $('#segDensVar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.v==='variable')===vari)));
   $('#ambBox').hidden = !vari;
@@ -1768,9 +1902,9 @@ const PES = {
 /* qué tirada se ve abierta en cada sección: -1 es la última */
 const abierta = {fert:-1, sem:-1};
 function nuevaTirada(K){
-  const src = K.src(), ult = (src.tiradas||[])[src.tiradas.length-1];
-  const k = ult ? Math.max(ult.izq.length, ult.der.length, 1) : 3;
-  src.tiradas.push({id:'t'+Math.random().toString(36).slice(2,8), izq:Array(k).fill(''), der:Array(k).fill(''), kg:'', nota:''});
+  const src = K.src(), ult = (src.tiradas||[])[src.tiradas.length-1], N = modulos();
+  const k = ult ? Math.max(1, ...(ult.m||[[]]).map(a=>a.length)) : 3;
+  src.tiradas.push({id:'t'+Math.random().toString(36).slice(2,8), m:Array.from({length:N}, ()=>Array(k).fill('')), kg:'', nota:''});
   abierta[K.k] = -1;
 }
 
@@ -1779,12 +1913,12 @@ function nuevaTirada(K){
    redibuja el casillero en el que estás escribiendo y pierde el foco. */
 function pintarPesada(K){
   const src = K.src(), aire = porVueltas(src), p = K.p, cont = document.getElementById(K.cont);
-  const ts = src.tiradas || [];
+  const ts = src.tiradas || [], N = modulos();
   setT(K.nota, aire
     ? 'Cada tirada es una pesada: das las vueltas, juntás lo que cayó y lo pesás en kilos. Si no da, regulan y hacés otra tirada.'
-    : (modulos()===1
+    : (N===1
         ? 'En cada tirada colgás las bolsas en las bajadas, tirás los metros y pesás en gramos. La máquina tiene 1 módulo: no hay izquierdo ni derecho.'
-        : 'En cada tirada colgás las bolsas en bajadas de los dos lados, tirás los metros y pesás en gramos. Si regularon un solo lado, en la tirada nueva dejá vacío el otro: queda el de antes.'));
+        : 'En cada tirada colgás bolsas en bajadas de cada módulo ('+nombresMod(N).join(', ').toLowerCase()+'), tirás los metros y pesás en gramos. Si regularon solo uno, en la tirada nueva dejá vacíos los otros: quedan los de antes.'));
   setT(K.add, ts.length ? 'Regularon: hacer la '+ordinal(ts.length+1)+' tirada' : 'Empezar la 1ra tirada');
   if(!ts.length){
     cont.innerHTML = '<p class="note" style="margin:0">Todavía no hiciste ninguna tirada.</p>';
@@ -1804,47 +1938,32 @@ function pintarPesada(K){
           <span class="res" data-r${p}k="${i}">—</span></div>
         ${nota}${pie}</div>`;
     }
-    const filas = Math.max(t.izq.length, t.der.length);
-    if(modulos()===1){
-      let r1 = '';
-      for(let j=0;j<filas;j++){
-        r1 += `<div class="tir-g uno"><span class="n">${j+1}</span>
-          <div class="celda"><input inputmode="decimal" data-${p}i="${i}-${j}" value="${esc(t.izq[j]||'')}" placeholder="" aria-label="Bajada ${j+1}"><span class="res" data-r${p}i="${i}-${j}">—</span></div>
-        </div>`;
-      }
-      return `<div class="tir">${enc}
-        <div class="tir-g uno cab3"><span></span><span>Bajadas (g)</span></div>
-        ${r1}
-        <button class="act ghost chico" data-${p}a="${i}" style="margin-top:2px">+ Agregar bajada</button>
-        <div class="tres solo">
-          <div class="gral"><span>Prom. de la tirada</span><b data-${p}p="${i}">—</b><small data-${p}pdv="${i}">kg/ha</small></div>
-        </div>
-        ${nota}</div>`;
-    }
+    asegurarMods(t, N);
+    const noms = nombresMod(N), filas = t.m[0].length;
+    const cols = `style="grid-template-columns:18px repeat(${N},minmax(${N>3?'68px':'0'},1fr))"`;
+    const cls = 'tir-g'+(N===1 ? ' uno' : '');
     let rows = '';
     for(let j=0;j<filas;j++){
-      rows += `<div class="tir-g"><span class="n">${j+1}</span>
-        <div class="celda"><input inputmode="decimal" data-${p}i="${i}-${j}" value="${esc(t.izq[j]||'')}" placeholder="" aria-label="Izquierdo, bajada ${j+1}"><span class="res" data-r${p}i="${i}-${j}">—</span></div>
-        <div class="celda"><input inputmode="decimal" data-${p}d="${i}-${j}" value="${esc(t.der[j]||'')}" placeholder="" aria-label="Derecho, bajada ${j+1}"><span class="res" data-r${p}d="${i}-${j}">—</span></div>
-      </div>`;
+      rows += `<div class="${cls}" ${cols}><span class="n">${j+1}</span>`+noms.map((nm,k)=>
+        `<div class="celda"><input inputmode="decimal" data-${p}v="${i}-${k}-${j}" value="${esc(t.m[k][j]||'')}" placeholder="" aria-label="${nm}, bajada ${j+1}"><span class="res" data-r${p}v="${i}-${k}-${j}">—</span></div>`).join('')+`</div>`;
     }
-    const unLado = i>0 ? `<p class="note un-lado">¿Regularon un solo lado? Dejá el otro vacío: queda el de la tirada anterior.</p>` : '';
+    const cab = `<div class="${cls} cab3" ${cols}><span></span>${(N>3 ? cortosMod(N) : noms).map(nm=>`<span>${nm} (g)</span>`).join('')}</div>`;
+    const unLado = (i>0 && N>1) ? `<p class="note un-lado">¿Regularon solo ${N===2 ? 'un lado' : 'algún módulo'}? Dejá vacío el resto: queda lo de la tirada anterior.</p>` : '';
+    const gral = (est) => `<div class="gral"${est||''}><span>${N===1 ? 'Prom. de la tirada' : 'Prom. general'}</span><b data-${p}p="${i}">—</b><small data-${p}pdv="${i}">kg/ha</small></div>`;
+    const cajas = noms.map((nm,k)=>`<div><span>${etiqProm(N,k)}</span><b data-${p}pm="${i}-${k}">—</b><small data-${p}pms="${i}-${k}">kg/ha</small></div>`).join('');
+    const tres = N===1 ? `<div class="tres solo">${gral()}</div>`
+               : N===2 ? `<div class="tres">${cajas}${gral()}</div>`
+               : `<div class="tres mods" style="grid-template-columns:repeat(${Math.min(N,4)},minmax(0,1fr))">${cajas}${gral(' style="grid-column:1/-1"')}</div>`;
     return `<div class="tir">${enc}${unLado}
-      <div class="tir-g cab3"><span></span><span>Izquierdo (g)</span><span>Derecho (g)</span></div>
-      ${rows}
+      <div class="${N>3 ? 'tir-scroll' : ''}">${cab}${rows}</div>
       <button class="act ghost chico" data-${p}a="${i}" style="margin-top:2px">+ Agregar bajada</button>
-      <div class="tres">
-        <div><span>Prom. izq.</span><b data-${p}pi="${i}">—</b><small data-${p}pis="${i}">kg/ha</small></div>
-        <div><span>Prom. der.</span><b data-${p}pd="${i}">—</b><small data-${p}pds="${i}">kg/ha</small></div>
-        <div class="gral"><span>Prom. general</span><b data-${p}p="${i}">—</b><small data-${p}pdv="${i}">kg/ha</small></div>
-      </div>
+      ${tres}
       ${nota}</div>`;
   }).join('');
 
   const rehacer = ()=>{ guardar(); pintarPesada(K); K.resumen(); };
   const alTipear = (sel, fn) => cont.querySelectorAll(sel).forEach(e=>e.addEventListener('input', ev=>{ fn(ev.target); guardar(); refrescarPesada(K); K.resumen(); }));
-  alTipear(`[data-${p}i]`, e=>{ const [i,j]=e.dataset[p+'i'].split('-').map(Number); K.src().tiradas[i].izq[j] = e.value; });
-  alTipear(`[data-${p}d]`, e=>{ const [i,j]=e.dataset[p+'d'].split('-').map(Number); K.src().tiradas[i].der[j] = e.value; });
+  alTipear(`[data-${p}v]`, e=>{ const [i,k,j]=e.dataset[p+'v'].split('-').map(Number); const t = K.src().tiradas[i]; asegurarMods(t, modulos()); t.m[k][j] = e.value; });
   alTipear(`[data-${p}k]`, e=>{ K.src().tiradas[+e.dataset[p+'k']].kg = e.value; });
   cont.querySelectorAll(`[data-${p}n]`).forEach(e=>e.addEventListener('input',ev=>{
     K.src().tiradas[+ev.target.dataset[p+'n']].nota = ev.target.value; guardar();
@@ -1854,7 +1973,7 @@ function pintarPesada(K){
   }));
   cont.querySelectorAll(`[data-${p}a]`).forEach(b=>b.addEventListener('click',ev=>{
     const t = K.src().tiradas[+ev.currentTarget.dataset[p+'a']];
-    t.izq.push(''); t.der.push(''); rehacer();
+    asegurarMods(t, modulos()); t.m.forEach(a=>a.push('')); rehacer();
   }));
   cont.querySelectorAll(`[data-${p}b]`).forEach(b=>b.addEventListener('click',ev=>{
     const i = +ev.currentTarget.dataset[p+'b'];
@@ -1882,22 +2001,22 @@ function refrescarPesada(K){
       pon(`[data-r${p}k="${i}"]`, cel(t.kg, t.r.vK));
       pon(`[data-${p}p="${i}"]`, isFinite(t.r.prom) ? f(t.r.prom,1)+' kg/ha'+conDesvio(t.r) : '—');
     } else {
-      (t.izq||[]).forEach((x,j)=>pon(`[data-r${p}i="${i}-${j}"]`, cel(x, t.r.vI[j])));
-      (t.der||[]).forEach((x,j)=>pon(`[data-r${p}d="${i}-${j}"]`, cel(x, t.r.vD[j])));
-      pon(`[data-${p}pi="${i}"]`, isFinite(t.r.pI) ? f(t.r.pI,1) : '—');
-      pon(`[data-${p}pd="${i}"]`, isFinite(t.r.pD) ? f(t.r.pD,1) : '—');
-      pon(`[data-${p}pis="${i}"]`, t.r.heredaI!=null ? 'queda de la '+ordinal(t.r.heredaI+1) : 'kg/ha');
-      pon(`[data-${p}pds="${i}"]`, t.r.heredaD!=null ? 'queda de la '+ordinal(t.r.heredaD+1) : 'kg/ha');
+      for(let k=0;k<t.r.N;k++){
+        (((t.m||[])[k])||[]).forEach((x,j)=>pon(`[data-r${p}v="${i}-${k}-${j}"]`, cel(x, (t.r.vals[k]||[])[j])));
+        pon(`[data-${p}pm="${i}-${k}"]`, isFinite(t.r.proms[k]) ? f(t.r.proms[k],1) : '—');
+        pon(`[data-${p}pms="${i}-${k}"]`, t.r.hereda[k]!=null ? 'queda de la '+ordinal(t.r.hereda[k]+1) : 'kg/ha');
+      }
       pon(`[data-${p}p="${i}"]`, isFinite(t.r.prom) ? f(t.r.prom,1) : '—');
       pon(`[data-${p}pdv="${i}"]`, isFinite(t.r.desvio) ? 'kg/ha · '+sgn(t.r.desvio)+' %' : 'kg/ha');
       const gr = q(`[data-${p}pdv="${i}"]`); if(gr) gr.parentElement.classList.toggle('fuera', isFinite(t.r.desvio) && !enTol(t.r.desvio));
     }
+    const cs = cortosMod(t.r.N||1);
     const det = r.aire
       ? (isFinite(t.r.vK) ? gx(n(t.kg))+' kg · '+f(t.r.prom,1)+' kg/ha'+conDesvio(t.r) : 'sin pesar')
       : (isFinite(t.r.prom)
           ? (t.r.uno ? 'Prom '+f(t.r.prom,1)+conDesvio(t.r)
-             : [isFinite(t.r.pI)?'Izq '+f(t.r.pI,1)+(t.r.heredaI!=null?' ('+ordinal(t.r.heredaI+1)+')':''):'',
-                isFinite(t.r.pD)?'Derc '+f(t.r.pD,1)+(t.r.heredaD!=null?' ('+ordinal(t.r.heredaD+1)+')':''):''].filter(Boolean).join(' · ')+' · Prom '+f(t.r.prom,1)+conDesvio(t.r))
+             : t.r.proms.map((v,k)=> isFinite(v) ? cs[k]+' '+f(v,1)+(t.r.hereda[k]!=null ? ' ('+ordinal(t.r.hereda[k]+1)+')' : '') : '')
+                 .filter(Boolean).join(' · ')+' · Prom '+f(t.r.prom,1)+conDesvio(t.r))
           : 'sin pesar');
     pon(`[data-${p}cd="${i}"]`, det);
   });
@@ -1923,18 +2042,19 @@ function cuentasPesada(K){
     if(aire){
       H.push(`<div class="c"><i>pesada:</i> ${cuentaBajada(true, n(t.kg), r.tara, r.factor, d, metros, t.r.vK)} kg/ha</div>`);
     } else {
-      (t.r.uno ? [['', t.izq, t.r.vI, t.r.pI]] : [['Izq', t.izq, t.r.vI, t.r.pI], ['Derc', t.der, t.r.vD, t.r.pD]]).forEach(([lado, arr, vals, pr])=>{
-        const ok = [];
-        (arr||[]).forEach((x,j)=>{ if(isFinite(vals[j])){ ok.push(vals[j]);
-          H.push(`<div class="c"><i>${lado ? lado+', bajada' : 'bajada'} ${j+1}:</i> ${cuentaBajada(false, n(x), r.tara, r.factor, d, metros, vals[j])} kg/ha</div>`); } });
-        if(ok.length>1) H.push(`<div class="c"><i>promedio ${lado || 'de las bajadas'}:</i> (${ok.map(v=>f(v,2)).join(' + ')}) ÷ ${ok.length} = <b>${f(pr,2)}</b> kg/ha</div>`);
-      });
-      if(t.r.heredaI!=null) H.push(`<div class="c"><i>izquierdo:</i> sin tocar, queda el de la ${ordinal(t.r.heredaI+1)} tirada = <b>${f(t.r.pI,2)}</b> kg/ha</div>`);
-      if(t.r.heredaD!=null) H.push(`<div class="c"><i>derecho:</i> sin tocar, queda el de la ${ordinal(t.r.heredaD+1)} tirada = <b>${f(t.r.pD,2)}</b> kg/ha</div>`);
-      if(t.r.uno) H.push(`<div class="c"><i>la tirada da:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
-      else if(isFinite(t.r.pI) && isFinite(t.r.pD))
-        H.push(`<div class="c"><i>promedio de la tirada:</i> (${f(t.r.pI,2)} + ${f(t.r.pD,2)}) ÷ 2 = <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
-      else H.push(`<div class="c"><i>promedio de la tirada, por ahora solo el lado ${t.r.falta==='derecho'?'izquierdo':'derecho'}:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
+      const N = t.r.N, cs = cortosMod(N), noms = nombresMod(N);
+      for(let k=0;k<N;k++){
+        const arr = ((t.m||[])[k])||[], vals = t.r.vals[k]||[], ok = [];
+        arr.forEach((x,j)=>{ if(isFinite(vals[j])){ ok.push(vals[j]);
+          H.push(`<div class="c"><i>${N===1 ? 'bajada' : cs[k]+', bajada'} ${j+1}:</i> ${cuentaBajada(false, n(x), r.tara, r.factor, d, metros, vals[j])} kg/ha</div>`); } });
+        if(ok.length>1) H.push(`<div class="c"><i>promedio ${N===1 ? 'de las bajadas' : cs[k]}:</i> (${ok.map(v=>f(v,2)).join(' + ')}) ÷ ${ok.length} = <b>${f(media(ok),2)}</b> kg/ha</div>`);
+        if(t.r.hereda[k]!=null) H.push(`<div class="c"><i>${noms[k].toLowerCase()}:</i> sin tocar, queda el de la ${ordinal(t.r.hereda[k]+1)} tirada = <b>${f(t.r.proms[k],2)}</b> kg/ha</div>`);
+      }
+      const fin = t.r.proms.filter(v=>isFinite(v));
+      if(N===1) H.push(`<div class="c"><i>la tirada da:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
+      else if(fin.length===N)
+        H.push(`<div class="c"><i>promedio de la tirada:</i> (${fin.map(v=>f(v,2)).join(' + ')}) ÷ ${N} = <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
+      else H.push(`<div class="c"><i>promedio de la tirada, por ahora sin ${t.r.faltan.map(k=>noms[k].toLowerCase()).join(' ni ')}:</i> <b>${f(t.r.prom,2)}</b> kg/ha</div>`);
     }
     if(isFinite(t.r.desvio)) H.push(`<div class="c"><i>desvío:</i> (${f(t.r.prom,2)} − ${gx(r.obj)}) ÷ ${gx(r.obj)} × 100 = <b>${sgn(t.r.desvio)} %</b></div>`);
   });
@@ -1952,9 +2072,11 @@ function cuentasPesada(K){
 function lineasResumen(r){
   const lin = [`<div class="ln"><span>Objetivo</span><b>${isFinite(r.obj)?gx(r.obj)+' kg/ha':'—'}</b></div>`,
                `<div class="ln"><span>Tiradas</span><b>${f(r.tiradas.length,0)}</b></div>`];
-  if(r.ult && !r.aire){
-    lin.push(`<div class="ln"><span>Izquierdo, última tirada</span><b>${isFinite(r.ult.r.pI)?f(r.ult.r.pI,1)+' kg/ha':'falta'}</b></div>`);
-    lin.push(`<div class="ln"><span>Derecho, última tirada</span><b>${isFinite(r.ult.r.pD)?f(r.ult.r.pD,1)+' kg/ha':'falta'}</b></div>`);
+  if(r.ult && !r.aire && r.ult.r.N>1){
+    nombresMod(r.ult.r.N).forEach((nm,k)=>{
+      const v = r.ult.r.proms[k];
+      lin.push(`<div class="ln"><span>${nm}, última tirada</span><b>${isFinite(v)?f(v,1)+' kg/ha':'falta'}</b></div>`);
+    });
   }
   return lin.join('');
 }
@@ -1967,9 +2089,9 @@ function avisosPesada(r, src, queObj){
     if(!(dist()>0)) av.push('Esta máquina no tiene cargada la distancia entre surcos. Completala en el paso 2, La máquina.');
     if(String(src.metros||'').trim()==='') av.push('No cargaste los metros de la tirada: estoy usando 100 m.');
   }
-  const bajo = r.tiradas.some(t=>(aire ? [t.kg] : (t.izq||[]).concat(t.der||[])).some(x=>{ const b=n(x); return isFinite(b)&&b>0&&b-r.tara<=0; }));
+  const bajo = r.tiradas.some(t=>(aire ? [t.kg] : [].concat(...(t.m||[]))).some(x=>{ const b=n(x); return isFinite(b)&&b>0&&b-r.tara<=0; }));
   if(bajo) av.push('Hay pesos menores o iguales a la bolsa vacía. Acá va en '+(aire?'kilos, no en gramos':'gramos, no en kilos')+'.');
-  if(r.ult && r.ult.r.falta) av.push('En la última tirada falta pesar el lado '+r.ult.r.falta+'.');
+  if(r.ult && r.ult.r.faltan && r.ult.r.faltan.length) av.push('En la última tirada falta pesar '+(r.ult.r.N===2 ? 'el lado ' : '')+r.ult.r.faltan.map(k=>nombresMod(r.ult.r.N)[k].toLowerCase()).join(' y ')+'.');
   if(r.ult) av.push('El número grande es la última tirada, la que quedó después de regular.');
   return av.map(t=>`<div class="aviso">${t}</div>`).join('');
 }
@@ -1983,7 +2105,8 @@ function pintarResumenFert(){
 
   const aire = porVueltas(S.fert), r = calcFert();
   setT('fertLograda', isFinite(r.val)?f(r.val,1):'—');
-  setT('fertLogradaK', 'kg/ha · última tirada');
+  setT('fertLogradaK', 'kg/ha · última tirada'+(ambOnF() ? ' · '+S.ambF.act : ''));
+  if(ambOnF() && $('#ambTablaF')) setH('ambTablaF', tablaAmbF());
   setT('fertDesvio', isFinite(r.desvio)?(r.desvio>0?'+':'')+f(r.desvio,1)+' %':'—');
   marcaDesvio('fertDesvio', r.desvio);
   setH('fertLineas', lineasResumen(r));
@@ -2021,7 +2144,27 @@ function pintarRefFert(){
   }
 }
 
+function tablaAmbF(){
+  const act = S.ambF.act;
+  return cadaAmbienteF(k=>{
+    const r = calcFert();
+    let t, cls = '';
+    if(!isFinite(r.obj) && !isFinite(r.val)) t = 'sin cargar';
+    else if(!isFinite(r.val)) t = 'obj. '+gx(r.obj)+' · sin pesar';
+    else if(!isFinite(r.obj)) t = f(r.val,1)+' kg/ha · falta el objetivo';
+    else { t = f(r.val,1)+' de '+gx(r.obj)+' · '+sgn(r.desvio)+' %'; cls = enTol(r.desvio) ? 'ok' : 'bad'; }
+    return `<div class="ln${k===act?' act':''}"><span>${AMB_NOM_F[k]}</span><b class="${cls}">${esc(t)}</b></div>`;
+  }).join('');
+}
 function pintarFert(){
+  const variF = ambOnF();
+  $('#segFertVar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.v==='variable')===variF)));
+  $('#ambBoxF').hidden = !variF;
+  if(variF){
+    $('#segAmbF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===S.ambF.act)));
+    setH('ambTablaF', tablaAmbF());
+  }
+  setT('lblObjFert', 'Objetivo kg/ha'+(variF ? ' · '+AMB_NOM_F[S.ambF.act].toUpperCase() : ''));
   const aire = porVueltas(S.fert), r = calcFert();
   pintarModo('segModoFert','modoFertNota',S.fert);
   $('#blqFertPrec').hidden = aire;
@@ -2210,6 +2353,10 @@ function pintarGuardados(){
       if(am.length){ const u0 = am[0].u; p.push(am.map(a=>String(a.k||'').charAt(0).toUpperCase()+' '+f(a.val, u0==='ha'?0:1)).join(' · ')+' '+(u0==='kg'?'kg/ha':(u0==='ml'?'sem/ml':'sem/ha'))); }
     }
     if(esNum(c.fertLograda)) p.push(f(c.fertLograda,1)+' kg/ha');
+    if(Array.isArray(c.ambientesF)){
+      const af = c.ambientesF.filter(a=>a && esNum(a.val));
+      if(af.length) p.push('fert. '+af.map(a=>String(a.k||'').charAt(0).toUpperCase()+' '+f(a.val,1)).join(' · ')+' kg/ha');
+    }
     if(esNum(c.profMin) && esNum(c.profMax) && c.profMin!==c.profMax) p.push('prof '+gx(c.profMin)+' a '+gx(c.profMax)+' cm');
     else if(esNum(c.profProm)) p.push('prof '+f(c.profProm,1)+' cm');
     else if(esNum(c.profMin)) p.push('prof '+gx(c.profMin)+' cm');
@@ -2259,19 +2406,28 @@ function lineasPesada(L, titulo, r){
       cola(t);
       return;
     }
+    const N = t.r.N, cs = cortosMod(N);
     const lado = (arr, vals) => (arr||[]).map((x,j)=> isFinite(vals[j]) ? f(vals[j],1)+' kg/ha' : (String(x||'').trim() || null)).filter(Boolean);
-    const a = lado(t.izq, t.r.vI), b = t.r.uno ? [] : lado(t.der, t.r.vD);
-    if(!a.length && !b.length) return;
+    const lados = Array.from({length:N}, (_,k)=>lado((t.m||[])[k], t.r.vals[k]||[]));
+    if(!lados.some(a=>a.length)) return;
     L.push('', ordinal(i+1)+' Tirada');
-    if(t.r.uno){
-      L.push('Bajadas = '+a.join(' / '));
+    if(N===1){
+      L.push('Bajadas = '+lados[0].join(' / '));
     } else {
-      const sinTocar = (et, k, v) => { L.push(et+' = sin tocar, igual que la '+ordinal(k+1)+' Tirada'); L.push('Prom = '+f(v,1)+' kg/ha'); };
-      if(a.length){ L.push('Izq = '+a.join(' / ')); if(isFinite(t.r.pI)) L.push('Prom = '+f(t.r.pI,1)+' kg/ha'); }
-      else if(t.r.heredaI!=null) sinTocar('Izq', t.r.heredaI, t.r.pI);
-      const hayI = a.length || t.r.heredaI!=null;
-      if(b.length){ if(hayI) L.push(''); L.push('Derc = '+b.join(' / ')); if(isFinite(t.r.pD)) L.push('Prom = '+f(t.r.pD,1)+' kg/ha'); }
-      else if(t.r.heredaD!=null){ if(hayI) L.push(''); sinTocar('Derc', t.r.heredaD, t.r.pD); }
+      let hay = false;
+      for(let k=0;k<N;k++){
+        if(lados[k].length){
+          if(hay) L.push('');
+          L.push(cs[k]+' = '+lados[k].join(' / '));
+          if(isFinite(t.r.proms[k])) L.push('Prom = '+f(t.r.proms[k],1)+' kg/ha');
+          hay = true;
+        } else if(t.r.hereda[k]!=null){
+          if(hay) L.push('');
+          L.push(cs[k]+' = sin tocar, igual que la '+ordinal(t.r.hereda[k]+1)+' Tirada');
+          L.push('Prom = '+f(t.r.proms[k],1)+' kg/ha');
+          hay = true;
+        }
+      }
     }
     if(isFinite(t.r.prom)) L.push('', 'Prom Total: '+f(t.r.prom,1)+' kg/ha');
     cola(t);
@@ -2314,7 +2470,14 @@ function armarMensaje(){
   }
 
   /* ---- fertilizante ---- */
-  lineasPesada(L, 'FERTILIZANTE:', rf);
+  if(!ambOnF()) lineasPesada(L, 'FERTILIZANTE:', rf);
+  else {
+    const partes = cadaAmbienteF(k=>{ const L2 = []; lineasPesada(L2, null, calcFert()); return L2.length ? ['', AMB_NOM_F[k]].concat(L2) : []; });
+    if(partes.some(p=>p.length)){
+      L.push('', 'FERTILIZANTE · DOSIS VARIABLE:');
+      partes.forEach(p=>{ L.push(...p); });
+    }
+  }
 
   /* ---- profundidad ---- */
   const rpf = calcProf();
@@ -2479,7 +2642,7 @@ const PDF_SEC  = /^(SEMILLA|FERTILIZANTE|PROFUNDIDAD|CIERRE DE PASADA|Cierre de 
 const PDF_DEST = /^(Prom Total|Promedio Total|Promedio total|Ultima medicion|Última medición|Lo dejamos en|Resultado:)/;
 const PDF_NEG  = /^\d+\S* (Medici[oó]n|Tirada)/i;
 const PDF_FUERA = /^Desvio:.*\(fuera del/i;
-const PDF_AMB = /^(Alta|Media|Baja) densidad$/i;
+const PDF_AMB = /^(Alta|Media|Baja)( densidad)?$/i;
 function pdfDeInforme(inf){
   const W = 595.28, HH = 841.89, M = 44, AN = W-2*M, CAB = 80, PIE = 44, SEP = 24;
   const C = {ink:'0.10 0.13 0.11', mut:'0.40 0.44 0.41', verde:'0.184 0.369 0.212', hoja2:'0.53 0.71 0.47', bl:'1 1 1',
@@ -2663,7 +2826,7 @@ function textoAyuda(k){
         'En cada tirada colgá bolsas en bajadas de los dos lados, tirá los metros marcados y pesá cada bolsa en gramos. La app saca el promedio izquierdo, el derecho y el general.',
         modulos()===1
           ? 'La máquina tiene 1 módulo: no hay izquierdo ni derecho. Si la tirada queda fuera de '+tol+', regulan y hacés otra. Vale la última.'
-          : 'Si el promedio general queda fuera de '+tol+', regulan y hacés otra tirada. Si regularon un solo lado, dejá vacío el otro: queda el de la tirada anterior. Vale la última.' ];
+          : 'Si el promedio general queda fuera de '+tol+', regulan y hacés otra tirada. Si regularon solo algún módulo, dejá vacíos los otros: quedan los de la tirada anterior. Vale la última.' ];
   switch(k){
     case 'lote': return {titulo:'Paso 1 · El lote', texto:[
       'Cargá la fecha, el campo, el lote, el cultivo y el contratista. La fecha viene puesta en hoy.',
@@ -2680,7 +2843,7 @@ function textoAyuda(k){
           'Cargá el objetivo en semillas/ha o en sem/ml, según la receta. El número grande dice cuántas semillas tendrías que encontrar por cada metro.',
           'En cada surco destapá un tramo, contá las semillas y anotá los metros al lado. La app resta una semilla, porque se mide de semilla a semilla.',
           'Si el promedio queda fuera de '+tol+', regulan y volvés a contar.' ]};
-    case 'fert': return {titulo:'Fertilizante · '+(porVueltas(S.fert)?'por vueltas':'por tirada'), texto:pesada('fertilizante', S.fert)};
+    case 'fert': return {titulo:'Fertilizante · '+(porVueltas(S.fert)?'por vueltas':'por tirada'), texto:pesada('fertilizante', S.fert).concat(ambOnF() ? ['Dosis variable: elegí el ambiente (ALTA, MEDIA o BAJA) y cargá su objetivo y sus tiradas. Cada uno se controla por separado y sale aparte en el PDF.'] : [])};
     case 'prof': return {titulo:'Profundidad', texto:[
       'Destapá la semilla en varios lugares de la pasada y medí a cuántos centímetros quedó.',
       'Cargá la menor y la mayor que encontraste, por ejemplo entre 3 y 4 cm. Así sale en el PDF.' ]};
@@ -2707,7 +2870,95 @@ function diasSinCopia(){
   const t = Date.parse(S.respaldo||'');
   return isNaN(t) ? null : Math.max(0, Math.floor((Date.now()-t)/86400000));
 }
+/* el paso 1: los campos y lotes guardados, para elegir con un toque */
+function pintarRapido(){
+  const box = $('#rapido'); if(!box) return;
+  const L = S.lotesG || [];
+  box.hidden = !L.length;
+  if(!L.length) return;
+  const campos = [...new Map(L.map(x=>[sinAcento(x.campo), x.campo])).values()].sort((a,b)=>a.localeCompare(b,'es'));
+  const cAct = sinAcento(S.campo), lAct = sinAcento(S.lote);
+  setH('chipsCampo', campos.map(c=>`<button type="button" class="chip" data-chc="${esc(c)}" aria-pressed="${sinAcento(c)===cAct}">${esc(c)}</button>`).join(''));
+  const lotes = L.filter(x=>sinAcento(x.campo)===cAct && x.lote).sort((a,b)=>String(a.lote).localeCompare(String(b.lote),'es',{numeric:true}));
+  $('#rapidoLotes').hidden = !lotes.length;
+  setH('chipsLote', lotes.map(x=>`<button type="button" class="chip" data-chl="${esc(x.lote)}" data-chcu="${esc(x.cultivo||'')}" aria-pressed="${sinAcento(x.lote)===lAct}">${esc(x.lote)}${x.cultivo ? `<small>${esc(x.cultivo)}</small>` : ''}</button>`).join(''));
+}
+function ponerCampo(id, v){ const e = $('#'+id); if(!e) return; e.value = v; e.dispatchEvent(new Event('input', {bubbles:true})); }
+/* AJUSTES: la lista, agrupada por campo */
+function pintarLotesG(){
+  const box = $('#lgLista'); if(!box) return;
+  const L = S.lotesG || [];
+  if(!L.length){ box.innerHTML = '<p class="note" style="margin:0">Todavía no hay campos guardados.</p>'; return; }
+  const grupos = new Map();
+  L.forEach((x,i)=>{ const k = sinAcento(x.campo); if(!grupos.has(k)) grupos.set(k, {nombre:x.campo, items:[]}); grupos.get(k).items.push({x,i}); });
+  box.innerHTML = [...grupos.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(g=>{
+    const items = g.items.filter(o=>o.x.lote).sort((a,b)=>String(a.x.lote).localeCompare(String(b.x.lote),'es',{numeric:true}));
+    return `<div class="lg-campo"><div class="lg-c"><b>${esc(g.nombre)}</b><span>${items.length} ${items.length===1?'lote':'lotes'}</span>
+      <button class="del" type="button" data-lgc="${esc(sinAcento(g.nombre))}" aria-label="Borrar el campo">×</button></div>
+      <div class="lg-lotes">${items.map(o=>`<span class="lg-tag">${esc(o.x.lote)}${o.x.cultivo ? `<small>${esc(o.x.cultivo)}</small>` : ''}<button type="button" data-lgb="${o.i}" aria-label="Borrar el lote">×</button></span>`).join('')}</div></div>`;
+  }).join('');
+}
+/* leer las filas de lo que se pega o de un .csv: separado por tabulador, punto y coma o coma */
+function filasDeTexto(txt){
+  const lineas = String(txt||'').replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  const sep = lineas.some(l=>l.includes('\t')) ? '\t' : (lineas.some(l=>l.includes(';')) ? ';' : ',');
+  return lineas.map(l=>l.split(sep).map(c=>c.replace(/^\s*"|"\s*$/g,'').trim()));
+}
+/* leer la primera hoja de un .xlsx sin librerías: es un zip con XML adentro */
+async function leerXlsx(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), dec = new TextDecoder();
+  let fin = -1;
+  for(let i=u8.length-22; i>=Math.max(0, u8.length-65558); i--){ if(dv.getUint32(i,true)===0x06054b50){ fin = i; break; } }
+  if(fin<0) throw new Error('no es un xlsx');
+  const cuantos = dv.getUint16(fin+10,true); let p = dv.getUint32(fin+16,true);
+  const arch = {};
+  for(let k=0;k<cuantos;k++){
+    const metodo = dv.getUint16(p+10,true), tam = dv.getUint32(p+20,true), ln = dv.getUint16(p+28,true), le = dv.getUint16(p+30,true), lc = dv.getUint16(p+32,true), loc = dv.getUint32(p+42,true);
+    arch[dec.decode(u8.subarray(p+46, p+46+ln))] = {metodo, tam, loc};
+    p += 46+ln+le+lc;
+  }
+  const leer = async nombre => {
+    const a = arch[nombre]; if(!a) return null;
+    const ini = a.loc+30+dv.getUint16(a.loc+26,true)+dv.getUint16(a.loc+28,true);
+    const datos = u8.subarray(ini, ini+a.tam);
+    if(a.metodo===0) return dec.decode(datos);
+    const ds = new DecompressionStream('deflate-raw');
+    return dec.decode(await new Response(new Blob([datos]).stream().pipeThrough(ds)).arrayBuffer());
+  };
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const ss = await leer('xl/sharedStrings.xml');
+  const textos = ss ? [...xml(ss).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')) : [];
+  const hoja = Object.keys(arch).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]))[0];
+  if(!hoja) throw new Error('sin hoja');
+  const col = ref => { const m = String(ref).match(/^[A-Z]+/); let c = 0; if(m) for(const ch of m[0]) c = c*26+(ch.charCodeAt(0)-64); return Math.max(0, c-1); };
+  const filas = [];
+  for(const row of xml(await leer(hoja)).getElementsByTagName('row')){
+    const fila = [];
+    for(const c of row.getElementsByTagName('c')){
+      const t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0];
+      let v = '';
+      if(t==='s') v = textos[+(vEl ? vEl.textContent : -1)] || '';
+      else if(t==='inlineStr') v = [...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+      else v = vEl ? vEl.textContent : '';
+      fila[col(c.getAttribute('r'))] = v;
+    }
+    filas.push(Array.from(fila, x=>x==null ? '' : String(x)));
+  }
+  return filas;
+}
+function importarFilas(filas){
+  const limpio = v => { const s = String(v==null?'':v).trim(); return /^\d+\.0+$/.test(s) ? s.split('.')[0] : s; };
+  let nuevos = 0;
+  (filas||[]).forEach((fl,i)=>{
+    const c = limpio(fl[0]), l = limpio(fl[1]), cu = limpio(fl[2]);
+    if(i===0 && /campo/i.test(c)) return;   /* la fila de títulos */
+    if(guardarLoteG(c, l, cu, false)) nuevos++;
+  });
+  guardar(); pintarLotesG(); pintarRapido();
+  setT('lgMsj', nuevos ? 'Listo: sumé '+f(nuevos,0)+(nuevos===1 ? ' lote.' : ' lotes.') : 'No encontré lotes nuevos para sumar.');
+}
 function pintarAjustes(){
+  pintarLotesG();
   const a=$('#opNombre');
   if(a.value!==S.operador) a.value = S.operador;
   const to=$('#tolReg'); if(to.value!==S.tol) to.value = S.tol;
@@ -2721,12 +2972,58 @@ function pintarAjustes(){
 }
 $('#opNombre').addEventListener('input', e=>{ S.operador = e.target.value; guardar(); });
 $('#gBuscar').addEventListener('input', e=>{ gBusca = e.target.value; pintarGuardados(); });
+['campo','lote'].forEach(id=>$('#'+id).addEventListener('input', pintarRapido));
+$('#rapido').addEventListener('click', ev=>{
+  const b = ev.target.closest('button.chip'); if(!b) return;
+  if(b.dataset.chc!==undefined){
+    if(sinAcento(b.dataset.chc)!==sinAcento(S.campo)){ ponerCampo('lote', ''); ponerCampo('cultivo', ''); }
+    ponerCampo('campo', b.dataset.chc);
+  } else if(b.dataset.chl!==undefined){
+    ponerCampo('lote', b.dataset.chl);
+    if(b.dataset.chcu) ponerCampo('cultivo', b.dataset.chcu);
+  }
+  pintarRapido();
+});
+$('#lgAgregar').addEventListener('click', ()=>{
+  const c = $('#lgCampo').value, l = $('#lgLote').value, cu = $('#lgCultivo').value;
+  if(!c.trim()){ setT('lgMsj', 'Escribí el campo.'); $('#lgCampo').focus(); return; }
+  const nuevo = guardarLoteG(c, l, cu, true);
+  guardar(); pintarLotesG(); pintarRapido();
+  $('#lgLote').value = ''; $('#lgCultivo').value = ''; $('#lgLote').focus();
+  setT('lgMsj', nuevo ? 'Agregado: '+c.trim().toUpperCase()+(l.trim() ? ' · lote '+l.trim().toUpperCase() : '')+'.' : 'Ese lote ya estaba.');
+});
+$('#lgPegarBtn').addEventListener('click', ()=>{
+  const t = $('#lgPegar').value;
+  if(!t.trim()){ setT('lgMsj', 'Pegá primero las celdas.'); return; }
+  importarFilas(filasDeTexto(t)); $('#lgPegar').value = '';
+});
+$('#lgArchivo').addEventListener('change', async ev=>{
+  const fl = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!fl) return;
+  try{
+    importarFilas(/\.xlsx$/i.test(fl.name) ? await leerXlsx(await fl.arrayBuffer()) : filasDeTexto(await fl.text()));
+  }catch(e){
+    setT('lgMsj', 'No pude leer ese archivo. Probá copiar las celdas en Excel y pegarlas acá abajo.');
+  }
+});
+$('#lgLista').addEventListener('click', ev=>{
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.lgb!==undefined){
+    const x = S.lotesG[+b.dataset.lgb]; if(!x) return;
+    cartel({titulo:'¿Borrar este lote de la lista?', filas:[['Campo', x.campo], ['Lote', x.lote]], si:'Sí, borrar', no:'No',
+      alSi:()=>{ S.lotesG.splice(S.lotesG.indexOf(x), 1); guardar(); pintarLotesG(); pintarRapido(); }});
+  } else if(b.dataset.lgc!==undefined){
+    const k = b.dataset.lgc, cant = S.lotesG.filter(x=>sinAcento(x.campo)===k).length, nom = (S.lotesG.find(x=>sinAcento(x.campo)===k)||{}).campo || '';
+    cartel({titulo:'¿Borrar el campo '+String(nom).toUpperCase()+'?', texto:'Se borra de la lista con sus '+cant+(cant===1?' lote.':' lotes.')+' Los controles guardados no se tocan.', si:'Sí, borrar', no:'No',
+      alSi:()=>{ S.lotesG = S.lotesG.filter(x=>sinAcento(x.campo)!==k); guardar(); pintarLotesG(); pintarRapido(); }});
+  }
+});
 $('#gDias').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ gDias = +b.dataset.v; pintarGuardados(); }));
 $('#tolReg').addEventListener('input', e=>{ S.tol = e.target.value; guardar(); pintarAjustes(); pintarSem(); pintarFert(); });
 
 function armarCopia(){
   return JSON.stringify({app:'sembraapp', formato:1, fecha:new Date().toISOString(),
-    operador:S.operador, empresa:S.empresa, tol:S.tol, maquinas:S.maquinas, controles:S.controles, obj:S.obj, unidad:S.unidad});
+    operador:S.operador, empresa:S.empresa, tol:S.tol, lotesG:S.lotesG, maquinas:S.maquinas, controles:S.controles, obj:S.obj, unidad:S.unidad});
 }
 function copiaHecha(){ S.respaldo = new Date().toISOString(); guardarYa(); pintarAjustes(); pintarGuardados(); }
 $('#btnExportar').addEventListener('click', async ()=>{
@@ -2787,6 +3084,7 @@ function traerCopia(txt){
   if(d.obj && typeof d.obj==='object') Object.keys(d.obj).forEach(k=>{ if(!S.obj[k] && d.obj[k] && typeof d.obj[k]==='object') S.obj[k] = d.obj[k]; });
   if(!S.operador && typeof d.operador==='string') S.operador = d.operador;
   if(!S.empresa && typeof d.empresa==='string') S.empresa = d.empresa;
+  (Array.isArray(d.lotesG) ? d.lotesG : []).forEach(x=>{ if(x && typeof x==='object') guardarLoteG(x.campo, x.lote, x.cultivo, false); });
   S.controles.sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||'')));
   normalizar(); guardarYa(); pintarTodo();
   return (nc||nm) ? 'Listo: sumé '+f(nc,0)+(nc===1?' control':' controles')+' y '+f(nm,0)+(nm===1?' máquina':' máquinas')+'.'
@@ -2935,6 +3233,16 @@ $('#segDensVar').querySelectorAll('button').forEach(b=>b.addEventListener('click
   if(on===ambOn()) return;
   S.amb.on = on; abierta.sem = -1; guardar(); pintarFilas(); pintarSem();
 }));
+$('#segFertVar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const on = b.dataset.v==='variable';
+  if(on===ambOnF()) return;
+  S.ambF.on = on; abierta.fert = -1; guardar(); pintarTodo();
+}));
+$('#segAmbF').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const k = b.dataset.v;
+  if(!ambOnF() || k===S.ambF.act) return;
+  ambGuardarActualF(); ambCargarF(k); abierta.fert = -1; guardar(); pintarTodo();
+}));
 $('#segAmb').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
   const k = b.dataset.v;
   if(!ambOn() || k===S.amb.act) return;
@@ -2963,7 +3271,7 @@ $('#btnAddSem').addEventListener('click', ()=>{ S.surcos.push({n:'',s:'',m:''});
 $('#objFert').addEventListener('input', e=>{
   const k = claveFull();
   S.obj[k] = S.obj[k] || {};
-  S.obj[k].fert = e.target.value;
+  S.obj[k][claveObj('fert')] = e.target.value;
   guardar(); refrescarMeds(); pintarResumenFert(); pintarRefFert();
 });
 [['fTara','tara'],['fMetros','metros'],['aVueltas','vueltas'],['aM2','m2'],['aTara','taraKg']]
@@ -2977,7 +3285,7 @@ $('#btnAddMed').addEventListener('click', ()=>{
 /* al abrir una tirada nueva, el cursor queda en el primer casillero */
 function enfocarTirada(K){
   const i = K.src().tiradas.length-1, p = K.p;
-  const e = document.querySelector(`[data-${p}i="${i}-0"], [data-${p}k="${i}"]`);
+  const e = document.querySelector(`[data-${p}v="${i}-0-0"], [data-${p}k="${i}"]`);
   if(!e) return;
   try{ e.scrollIntoView({block:'center'}); }catch(x){}
   try{ e.focus({preventScroll:true}); }catch(x){ e.focus(); }
@@ -2999,6 +3307,7 @@ function limpiarMedido(){
   S.fert.tiradas = [];
   S.semPeso.tiradas = [];
   S.ambData = {};
+  S.ambDataF = {};
   abierta.fert = abierta.sem = -1;
 }
 /* cada sección tiene su botón: limpia lo medido ahí y no toca lo demás */
@@ -3011,7 +3320,7 @@ function botonLimpiar(id, titulo, texto, accion){
 }
 botonLimpiar('limpiarDens', ()=> ambOn() ? '¿Limpiar lo medido en '+AMB_NOM[S.amb.act].toUpperCase()+'?' : '¿Limpiar lo medido en densidad?',
   'Se borran los surcos contados y las tiradas de semilla. El objetivo queda.', ()=>{ S.surcos = vacioSurcos(); S.semPeso.tiradas = []; abierta.sem = -1; });
-botonLimpiar('limpiarFert', ()=>'¿Limpiar lo medido en fertilizante?',
+botonLimpiar('limpiarFert', ()=> ambOnF() ? '¿Limpiar el fertilizante en '+AMB_NOM_F[S.ambF.act].toUpperCase()+'?' : '¿Limpiar lo medido en fertilizante?',
   'Se borran las tiradas. El objetivo, la bolsa vacía y los metros quedan.', ()=>{ S.fert.tiradas = []; abierta.fert = -1; });
 botonLimpiar('limpiarProf', ()=>'¿Limpiar la profundidad?', 'Se borra la medida de profundidad.', ()=>{ S.prof = {min:'', max:''}; });
 botonLimpiar('limpiarCierre', ()=>'¿Limpiar el cierre de pasada?', 'Se borran las dos medidas del empalme.', ()=>{ S.cierres = ['','']; });
@@ -3030,20 +3339,20 @@ function limpiarFormMaq(){
   S.edit='';
 }
 
-function ponerMod(v){ $('#mMod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===(v==='1'?'1':'2')))); }
-$('#mMod').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>ponerMod(b.dataset.v)));
+function ponerMod(v){ $('#mMod').value = String(v||'2'); }
 $('#btnCancelarMaq').addEventListener('click', ()=>{ limpiarFormMaq(); maqForm = false; setT('maqStamp',''); guardar(); pintarTodo(); });
 
 $('#btnGuardarMaq').addEventListener('click', ()=>{
   const datos = {
     nombre: $('#mNombre').value.trim(), tipo: $('#mTipo').value,
     surcos: $('#mSurcos').value.trim(), dist: $('#mDist').value.trim(),
-    mod: $('#mMod [aria-pressed="true"]') && $('#mMod [aria-pressed="true"]').dataset.v==='1' ? '1' : '2'
+    mod: $('#mMod').value.trim()
   };
   const falta = [];
   if(!datos.nombre) falta.push(['mNombre','el nombre']);
   if(!(n(datos.surcos)>0)) falta.push(['mSurcos','la cantidad de surcos']);
   if(!(n(datos.dist)>0)) falta.push(['mDist','la distancia entre surcos']);
+  { const v = Number(datos.mod); if(!(Number.isInteger(v) && v>=1 && v<=12)) falta.push(['mMod','la cantidad de módulos (de 1 a 12)']); else datos.mod = String(v); }
   if(falta.length){
     setT('maqStamp', 'Falta cargar '+falta.map(x=>x[1]).join(', ')+'.');
     $('#'+falta[0][0]).focus();
@@ -3104,23 +3413,25 @@ function snapshot(){
                 n: pes ? r.tiradas.filter(t=>isFinite(t.r.prom)).length : r.ok.length}; }) : null,
     semMin: rs.min, semMax: rs.max, semCV: rs.cv,
     semMl: rs.promMl, semHa: rs.semHa, plM2: rs.plM2, cadaCm: rs.cadaCm,
-    fertObjetivo: rf.obj, fertLograda: rf.val, fertDesvio: rf.desvio,
+    fertObjetivo: ambOnF() ? NaN : rf.obj, fertLograda: ambOnF() ? NaN : rf.val, fertDesvio: ambOnF() ? NaN : rf.desvio,
+    ambientesF: ambOnF() ? cadaAmbienteF(k=>{ const r = calcFert(); return {k, obj:r.obj, val:r.val, desvio:r.desvio, n:r.tiradas.filter(t=>isFinite(t.r.prom)).length}; }) : null,
     fertMetodo: rf.aire ? 'vueltas' : 'tirada',
     fertTara: rf.tara,
     fertMetros: rf.aire ? NaN : rf.metros,
     fertVueltas: rf.aire ? n(S.fert.vueltas) : NaN,
     fertM2: rf.aire ? rf.m2 : NaN,
     fertMeds: rf.tiradas.length,
-    fertIzq: rf.ult ? rf.ult.r.pI : NaN,
-    fertDerc: rf.ult ? rf.ult.r.pD : NaN,
+    fertIzq: (rf.ult && !rf.aire) ? rf.ult.r.proms[0] : NaN,
+    fertDerc: (rf.ult && !rf.aire) ? rf.ult.r.proms[1] : NaN,
     profProm: NaN, profMin: rpf.min, profMax: rpf.max, profN: rpf.hay ? 1 : 0,
     rangoMin: NaN, rangoMax: NaN,
     cierreProm: rc.prom, cierreObj: rc.objCm, cierreDif: rc.dif, cierreN: rc.vals.length,
     detSem: (S.surcos||[]).map((x,i)=>({nro:nroSurco(i), s:n(x.s), m:n(x.m), ml:rs.ml[i], res:rs.vals[i]})).filter(x=>isFinite(x.res)),
     detFert: rf.tiradas.flatMap((t,i)=>{
         const fila = (lado, x, res) => ({tir:i+1, lado, nota:t.nota, peso:n(x), texto:String(x||'').trim(), neto:n(x)-rf.tara, res});
-        return rf.aire ? [fila('', t.kg, t.r.vK)]
-          : (t.izq||[]).map((x,j)=>fila('Izq', x, t.r.vI[j])).concat((t.der||[]).map((x,j)=>fila('Derc', x, t.r.vD[j])));
+        if(rf.aire) return [fila('', t.kg, t.r.vK)];
+        const cs = cortosMod(t.r.N);
+        return (t.m||[]).slice(0, t.r.N).flatMap((a,k)=>(a||[]).map((x,j)=>fila(t.r.N===1 ? '' : cs[k], x, (t.r.vals[k]||[])[j])));
       }).filter(x=>isFinite(x.res) || (x.texto && !isFinite(n(x.texto)))),
     detProf: [],
     detCierre: rc.vals.slice(),
@@ -3129,7 +3440,7 @@ function snapshot(){
 }
 
 function hayAlgo(c){
-  return !!c && (c.semN>0 || c.semPesoN>0 || (c.ambientes||[]).some(a=>a.n>0) || (c.detFert||[]).length>0 || c.profN>0 || c.cierreN>0);
+  return !!c && (c.semN>0 || c.semPesoN>0 || (c.ambientes||[]).some(a=>a.n>0) || (c.ambientesF||[]).some(a=>a.n>0) || (c.detFert||[]).length>0 || c.profN>0 || c.cierreN>0);
 }
 
 function guardarControl(){
